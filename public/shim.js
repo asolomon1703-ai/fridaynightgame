@@ -11,7 +11,8 @@
   function merge(a, b){ for (const k in b){ if (b[k] && typeof b[k]==='object' && !Array.isArray(b[k]) && a[k] && typeof a[k]==='object' && !Array.isArray(a[k])) merge(a[k], b[k]); else a[k] = b[k]; } return a; }
 
   async function makeDb(cfg){
-    const H = { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' };
+    const auth = /^eyJ/.test(cfg.key) ? { Authorization: 'Bearer ' + cfg.key } : {};
+    const H = Object.assign({ apikey: cfg.key, 'Content-Type': 'application/json' }, auth);
     const base = cfg.url.replace(/\/$/, '') + '/rest/v1/docs';
     const err = code => { const e = new Error(code); e.code = code; return e; };
     async function call(url, opts){ let r; try { r = await fetch(url, opts); } catch (e) { throw err('unavailable'); } if (!r.ok) throw err(r.status===429?'resource_exhausted':r.status>=500?'unavailable':'invalid_argument'); const t = await r.text(); return t ? JSON.parse(t) : null; }
@@ -74,7 +75,7 @@
     const out = {};
     if (cfg.url && cfg.key){
       out.db = await makeDb(cfg);
-      const H = { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key };
+      const H = Object.assign({ apikey: cfg.key }, /^eyJ/.test(cfg.key) ? { Authorization: 'Bearer ' + cfg.key } : {});
       const store = cfg.url.replace(/\/$/, '') + '/storage/v1/object';
       window.__blobBase = store + '/public/videos/';
       out.assets = { upload: async blob => {
