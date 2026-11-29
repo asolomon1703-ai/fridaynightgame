@@ -55,8 +55,16 @@ h3{font-size:20px;font-weight:800}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 label{display:block;font-weight:700;margin:0 0 6px}
-input,textarea,select{width:100%;font:600 17px "Barlow Semi Condensed",sans-serif;color:#0a1a7a;background:#fff;border:2px solid #9fb0ff;border-radius:10px;padding:10px 12px;min-height:46px}
-textarea{min-height:90px;resize:vertical}
+input,textarea,select{width:100%;font:600 17px "Barlow Semi Condensed",sans-serif;color:#fff;background:#0a1d8c;border:2px solid #3858f5;border-radius:12px;padding:12px 14px;min-height:48px;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#8ea0ff;opacity:1}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,59,.25)}
+input:disabled{opacity:.55}
+select option{background:#0a1d8c;color:#fff}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.aibox{background:linear-gradient(160deg,#1a3be0,#0b1f96);border:2px solid var(--edge);border-radius:16px;padding:16px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.topics button{border:2px solid #4b6bff;background:transparent;color:#fff;border-radius:99px;padding:6px 14px;font:700 15px "Barlow Semi Condensed",sans-serif;cursor:pointer;min-height:38px}
+.topics button:hover{border-color:var(--gold);color:var(--gold)}
 .join input{flex:1 1 160px;text-transform:uppercase;font:24px Bungee,Impact,sans-serif;letter-spacing:.12em}
 .steps{margin:0;padding-left:1.2em;display:grid;gap:8px}
 .list{display:grid;gap:8px;margin-top:14px}
@@ -73,7 +81,9 @@ textarea{min-height:90px;resize:vertical}
 .link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .link code{flex:1 1 200px;background:var(--board);padding:8px 10px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
 .ideas{display:grid;gap:8px;margin-top:12px}
-.idea{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--board);padding:8px 12px;border-radius:10px}
+.idea{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0a1d8c;border:2px solid #2f4ff0;padding:12px 14px;border-radius:14px;transition:border-color .15s}
+.idea:hover{border-color:var(--gold)}
+.idea strong{font-size:18px}
 .guesses{display:grid;gap:8px;max-width:560px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:4px 10px;border-radius:8px;background:var(--board);border:1px solid var(--edge);font-weight:700}
@@ -144,8 +154,8 @@ td select{min-height:34px;padding:2px 6px;font-size:14px;width:auto}
 .checklist li>b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b4bf0;font:18px Bungee,sans-serif}
 .checklist li.done>b{background:var(--ok);color:#06331c}
 .checklist li.now{border-color:var(--gold)}
-.checklist strong{display:block;font-size:19px}
-.checklist span{color:var(--soft);font-size:15px}
+.checklist strong{display:block;font-size:22px}
+.checklist span{color:#e6ebff;font-size:18px;line-height:1.35}
 .checklist .row{justify-content:flex-end}
 details.panel{margin-top:16px}
 details.panel>summary{cursor:pointer;font:20px Bungee,sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -188,6 +198,31 @@ details.panel>summary::-webkit-details-marker{display:none}
 .lobby{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .lobby span{background:var(--board);border:2px solid var(--edge);border-radius:99px;padding:6px 14px;font-weight:800}
 .lobby span.in{border-color:var(--ok)}
+
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.action{background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:16px}
+.action h3{font:20px Bungee,sans-serif;margin:0 0 2px}
+.action .small{margin:0 0 12px}
+.action .join label{font:20px Bungee,sans-serif;margin-bottom:10px}
+.action .join input{font-size:20px}
+.howband{background:#0f27a8;border-top:2px solid var(--edge)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.role{background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:18px}
+.role b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:20px Bungee,sans-serif;margin-bottom:10px}
+.role h3{font:20px Bungee,sans-serif;color:var(--gold);margin:0 0 6px}
+.role p{margin:0;color:#e6ebff}
+@media (max-width:860px){.roles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.actions{grid-template-columns:minmax(0,1fr)}}
+
+.thisweek .askq{font:20px Bungee,sans-serif;margin-bottom:10px}
+.thisweek.ask{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,59,.2)}
+.thisweek.ask .askq{color:var(--gold);font-size:clamp(22px,3vw,28px)}
+.bigbtn{min-height:60px;font-size:22px;padding:0 28px}
+.checklist .btn{min-height:54px;font-size:19px}
+.startbox{border-color:var(--gold)}
+.startbox .status:empty{display:none}
+.tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+.startbox.live{background:linear-gradient(160deg,#16a35c33,var(--panel))}
 @media (max-width:860px){.hero-grid,.stage,.qedit{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.two,.share{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:42px minmax(0,1fr) auto;min-height:54px}.slot .n{width:36px;height:36px;font-size:18px}table{font-size:13px}}
 </style>
@@ -216,6 +251,7 @@ function hostGate(code,G,go){
   $('#hk').onsubmit=e=>{ e.preventDefault(); const v=$('#hkey').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); const k=v.startsWith(code)?v.slice(code.length):v; if(k===G.hostKey){ ls.set('fng-hk-'+code,k); go(); } else $('#hkst').textContent='That’s not the host code for this game.'; };
 }
 const shareRow = (text, subject, main='WhatsApp') => `<div class="row"><a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${main}</a><a class="btn ghost" href="mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">Email</a><button class="btn ghost" type="button" data-copy="${esc(text)}">Copy</button>${navigator.share&&window.__baseUrl?`<button class="btn ghost" type="button" data-share="${esc(text)}">More…</button>`:''}</div>`;
+const thaw = x => x==null ? x : JSON.parse(JSON.stringify(x)); // stored data arrives read-only; work on a copy
 const emptyQ = () => ({q:'', a:['','','','',''], v:null});
 const qlist = G => Array.from({length:G.n||0}, (_,i) => Object.assign(emptyQ(), (G.qs||{})[i]||{}));
 const qsObj = arr => Object.fromEntries(arr.map((q,i)=>[String(i), q]));
@@ -305,9 +341,9 @@ const shell = (inner) => `<section class="band"><div class="wrap">${inner}</div>
 const msg = (title,body='') => { app.innerHTML=shell(`<h2>${esc(title)}</h2>${body}<p><a class="btn ghost" href="#home">Back to the start</a></p>`); };
 function watchGame(code,cb){
   let settled=false; const t=setTimeout(()=>{ if(!settled) cb(undefined,'slow'); },10000);
-  subs.push(db.doc('games/'+code).onSnapshot(s=>{ if(!s.exists&&s.metadata.fromCache) return; settled=true; clearTimeout(t); cb(s.exists?s.data():null); }, e=>{ settled=true; clearTimeout(t); cb(null,'err'); }));
+  subs.push(db.doc('games/'+code).onSnapshot(s=>{ if(!s.exists&&s.metadata.fromCache) return; settled=true; clearTimeout(t); cb(s.exists?thaw(s.data()):null); }, e=>{ settled=true; clearTimeout(t); cb(null,'err'); }));
 }
-function watchPlayers(code,cb){ subs.push(db.collection('games/'+code+'/players').onSnapshot(s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data()))), ()=>{})); }
+function watchPlayers(code,cb){ subs.push(db.collection('games/'+code+'/players').onSnapshot(s=>cb(s.docs.map(d=>Object.assign({id:d.id},thaw(d.data())))), ()=>{})); }
 function copyBtns(root){ root.querySelectorAll('[data-copy]').forEach(b=>{ const label=b.textContent; b.onclick=async()=>{ let ok=true; try{await navigator.clipboard.writeText(b.dataset.copy);}catch(e){ ok=false; } b.textContent=ok?'Copied! Now paste it into WhatsApp':'Copy didn’t work on this device'; if(!ok){ const st=b.closest('li,div')?.querySelector('.status'); if(st) st.textContent=b.dataset.copy; } setTimeout(()=>b.textContent=label,2500); }; }); }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) merge(a[k],b[k]); else a[k]=b[k]; } return a; }
 function saver(ref,onStatus,bump){
@@ -323,7 +359,7 @@ function saver(ref,onStatus,bump){
 
 /* ---------- AI questions ---------- */
 async function aiIdeas(news,n){
-  const prompt=`You write questions for "The Friday Night Game", a family game played in the UK. Each week the host asks one family member questions linked to the news, topical subjects, or any theme the host chooses. Every question must ask for exactly five answers that a person could rank from most obvious to least obvious. Good examples: "Name 5 words beginning with LIV" (after a Liverpool story), "Name 5 Liverpool defenders", "Name 5 things you take on a skiing holiday". Keep questions short, fun and family-friendly, answerable from general knowledge without looking anything up, and mix sport, entertainment, word play and everyday life. Stay away from deaths, disasters, crime and divisive politics.\n\nThe host's headlines, topics or theme for this week (base the questions on these):\n${news.trim()||'(none given: use seasonal, sport and pop-culture topics a UK family would know about this time of year)'}\n\nReply with JSON only: an array of ${n} objects like {"q":"Name 5 ...","hook":"the news story it comes from, in a few words"}.`;
+  const prompt=`You write questions for "The Friday Night Game", a family game played in the UK. Each week the host asks one person (family, a friend or a colleague) questions about anything: the news, something personal to that person, or any theme the host chooses. Every question must ask for exactly five answers that a person could rank from most obvious to least obvious. Good examples: "Name 5 words beginning with LIV" (after a Liverpool story), "Name 5 Liverpool defenders", "Name 5 things you take on a skiing holiday". Keep questions short, fun and family-friendly, answerable from general knowledge without looking anything up, and mix sport, entertainment, word play and everyday life. Stay away from deaths, disasters, crime and divisive politics.\n\nThe host's headlines, topics or theme for this week (base the questions on these):\n${news.trim()||'(none given: use seasonal, sport and pop-culture topics a UK family would know about this time of year)'}\n\nReply with JSON only: an array of ${n} objects like {"q":"Name 5 ...","hook":"the news story it comes from, in a few words"}.`;
   const r=await sample.json(prompt,{modelTier:'default'});
   return (Array.isArray(r)?r:(r?.questions||[])).filter(x=>x&&typeof x.q==='string').map(x=>({q:x.q.slice(0,200),hook:String(x.hook||'').slice(0,80)}));
 }
@@ -420,15 +456,17 @@ function viewHome(){
   app.innerHTML=`<section class="band"><div class="wrap hero-grid">
     <div><h1 class="logo">The Friday<br>Night Game</h1>
       <p class="qcard" style="margin:6px 0 10px;color:#fff">How well do you <em style="font-style:normal;color:var(--gold)">really</em> know them?</p>
-      <p class="lede">Each week one of the family is in the hot seat. They give five answers to each question, from the most obvious to the least obvious. Everyone else gets one guess per question. Anyone can guess their number 1, and that’s worth 1 point. Their number 5 is worth 5 points, and only the people who truly know them will get it.</p>
-      <form id="join" class="join"><label for="code">Got a game code?</label><div class="row"><input id="code" maxlength="10" autocomplete="off" placeholder="ABCD"><button class="btn gold">Play</button></div></form>
-      <p class="small">Or <a href="#play-DEMO">try the demo game</a> to see how it plays.</p></div>
+      <p class="lede">Each week someone is in the hot seat: a family member, a friend or a colleague. The questions can be about anything: the news, something personal to them, or whatever you like. They give five answers to each question, from the most obvious to the least obvious. Everyone else gets one guess per question. Anyone can guess their number 1, and that’s worth 1 point. Their number 5 is worth 5 points, and only the people who truly know them will get it.</p>
+      <div class="actions">
+        <div class="action"><h3>Host a game</h3><p class="small">Set the questions and invite the family.</p><button id="newg" class="btn gold" type="button">Create a new game</button></div>
+        <div class="action"><form id="join" class="join"><label for="code">Got a game code?</label><div class="row"><input id="code" maxlength="10" autocomplete="off" placeholder="ABCD"><button class="btn gold">Play</button></div></form></div>
+      </div>
+      <p class="small" style="margin-top:12px">New here? <a href="#play-DEMO">Try the demo game</a> or watch the video.</p></div>
     <div><div class="tv" id="tv"><div class="scene" id="tvs"></div><div class="cap" id="tvcap">How to play, in under a minute</div>
       <div class="ctl"><button class="pp" id="tvpp" type="button" aria-label="Play">▶</button><div class="bar" id="tvbar"></div>${tts?'<button class="vo" id="tvvoice" type="button">Voice on</button>':''}</div>
       <button class="big" id="tvplay" type="button" aria-label="Play the how-to-play video"><span>▶</span><em>How to play</em></button></div></div>
   </div></section>
-  <section class="band"><div class="wrap two">
-    <div class="panel"><h2>Host a game</h2><p>Set up this week’s six questions, get the answers, then send everyone a link.</p><button id="newg" class="btn gold" type="button">Create a new game</button>
+  <section class="band" id="setupband" hidden style="padding-top:0"><div class="wrap"><div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Set up your game</h2></div>
       <form id="setup" hidden style="margin-top:18px">
         <label for="s-subject">Who’s in the hot seat this week?</label><input id="s-subject" maxlength="30" placeholder="e.g. Sarah (leave blank if the computer is playing)">
         <p style="margin:16px 0 0;font-weight:700">Who writes the questions?</p>
@@ -439,21 +477,24 @@ function viewHome(){
         <p style="margin:16px 0 0;font-weight:700">How will everyone play?</p>
         <div class="choice"><label><input type="radio" name="pmode" value="solo" checked><strong>In their own time</strong>Everyone gets a link and plays whenever they like, no time limit</label><label><input type="radio" name="pmode" value="live"><strong>Live game night</strong>Everyone plays together in quick rounds, 1 minute per question</label></div>
         <div class="row"><button class="btn gold" id="s-create">Create game</button><button class="btn ghost" type="button" id="s-cancel">Cancel</button></div>
-      </form><p class="status" id="nstat"></p><div id="mine"></div></div>
-    <div class="panel"><h2>How it works</h2>
-      <p style="margin-top:0"><strong>There are three roles each week:</strong></p>
-      <ul class="steps" style="list-style:none;padding:0">
-        <li><strong style="color:var(--gold)">The host</strong> (usually Dad) sets six questions. They can be about this week’s news, a topic in the air, or anything at all. Each one asks for five things, like “Name 5 Liverpool defenders”.</li>
-        <li><strong style="color:var(--gold)">The subject</strong> is the one family member in the hot seat. They privately answer every question with five answers, in order: <em>1 = the most obvious answer</em>, down to <em>5 = the least obvious</em>. Or the host can let the computer be the subject.</li>
-        <li><strong style="color:var(--gold)">The players</strong> are everyone else. For each question they get one guess at something the subject said.</li></ul>
-      <p><strong>Scoring:</strong> if your guess matches the subject’s answer number 1, you get 1 point; number 2 gets 2 points, and so on up to 5 points for number 5. So the less obvious the answer you match, the more you score. Close but not quite right gets half points. Not on the list scores nothing.</p>
-      <p><strong>Example:</strong> “Name 5 Christmas films.” Sam answered 1 Home Alone, 2 Elf, 3 Love Actually, 4 The Grinch, 5 Miracle on 34th Street. Mum guessed Elf and scores 2. Ben guessed Miracle on 34th Street and scores 5.</p>
-      <p style="margin-bottom:0"><strong>The reveal:</strong> after each question the board flips the subject’s answers over one at a time, from 1 to 5, so you see whether you scored. After all six questions, the player with the most points wins the week.</p></div>
+      </form></div></div></section>
+  <section style="padding:0 max(4vw,16px)"><div class="wrap"><p class="status" id="nstat" style="min-height:0;margin:0"></p><div id="mine" style="padding-bottom:20px"></div></div></section>
+  <section class="band howband"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="roles">
+      <div class="role"><b>1</b><h3>The host</h3><p>Usually Dad. Sets six questions about anything: the news, something personal to the person in the hot seat, or whatever you like. Each asks for five things, like “Name 5 Liverpool defenders”. The AI can write them too.</p></div>
+      <div class="role"><b>2</b><h3>The subject</h3><p>Whoever’s in the hot seat: family, a friend or a colleague. Privately gives five answers to every question, in order, from 1 (most obvious) to 5 (least obvious). The computer can play this role instead.</p></div>
+      <div class="role"><b>3</b><h3>The players</h3><p>Everyone else. One guess per question, either in their own time or live together with a minute per question.</p></div>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="panel"><h3>Scoring</h3><p style="margin:0">Match their number 1 and you get 1 point, up to 5 points for their number 5. The less obvious the answer, the more it’s worth. Close but not quite gets half points. After six questions, most points wins the week.</p></div>
+      <div class="panel"><h3>Example</h3><p style="margin:0">“Name 5 Christmas films.” Sam said: 1 Home Alone, 2 Elf, 3 Love Actually, 4 The Grinch, 5 Miracle on 34th Street. Mum guessed <strong>Elf</strong>: 2 points. Ben guessed <strong>Miracle on 34th Street</strong>: 5 points. Ben really knows Sam.</p></div>
+    </div>
   </div></section>`;
   explainer();
   $('#join').onsubmit=e=>{e.preventDefault(); const raw=$('#code').value.trim().toUpperCase(), c=raw.replace(/[^A-Z0-9]/g,''); if(c.length===8){ location.hash='host-'+c.slice(0,4)+'-'+c.slice(4); } else if(c) location.hash='play-'+c;};
-  $('#newg').onclick=()=>{ $('#setup').hidden=false; $('#newg').hidden=true; $('#s-subject').focus(); };
-  $('#s-cancel').onclick=()=>{ $('#setup').hidden=true; $('#newg').hidden=false; };
+  $('#newg').onclick=()=>{ $('#setupband').hidden=false; $('#setup').hidden=false; $('#setupband').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>$('#s-subject').focus(),400); };
+  $('#s-cancel').onclick=()=>{ $('#setupband').hidden=true; window.scrollTo({top:0,behavior:'smooth'}); };
   app.querySelectorAll('input[name=qmode]').forEach(r=>r.onchange=()=>{ $('#s-newsbox').hidden=app.querySelector('input[name=qmode]:checked').value!=='ai'; });
   $('#setup').onsubmit=e=>{ e.preventDefault(); createGame({subject:$('#s-subject').value.trim(),qmode:app.querySelector('input[name=qmode]:checked').value,amode:app.querySelector('input[name=amode]:checked').value,pmode:app.querySelector('input[name=pmode]:checked').value,news:$('#s-news').value}); };
   if(canWrite===false){ $('#newg').disabled=true; $('#setup').hidden=true; $('#nstat').textContent='Hosting needs edit access to this page. Ask whoever shared it to make you a Contributor or Editor.'; }
@@ -466,7 +507,7 @@ async function createGame(opt={}){
   const b=$('#s-create')||$('#newg'); b.disabled=true; const st=$('#nstat'); st.textContent='Creating your game…';
   const L='ABCDEFGHJKLMNPQRSTUVWXYZ'; let code='';
   for(let t=0;t<8;t++){ code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join(''); try{ const s=await db.doc('games/'+code).get(); if(!s.exists) break; }catch(e){} }
-  const d=new Date(); const title='Friday '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  const d=new Date(); d.setDate(d.getDate()+((5-d.getDay()+7)%7)); const title=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const qs=Array.from({length:6},emptyQ);
   const G={code,title,subject:opt.subject||'',host:'Dad',guesses:1,n:6,qs:qsObj(qs),status:'setup',hostId:uid,createdAt:Date.now(),amode:opt.amode||'person',mode:opt.pmode||'solo',secs:60,hostKey:rkey(),subjKey:rkey()};
   if(opt.news) ls.set('fng-news',opt.news);
@@ -502,34 +543,25 @@ function viewHost(code,key){
   function missing(){ return qlist(G).reduce((n,q)=>n+(q.q.trim()?0:1)+q.a.filter(a=>!a.trim()).length,0); }
   function draw(){
     drawn=true; const qs=qlist(G), open=G.status==='open';
+    const nq=qs.filter(q=>q.q.trim()).length, na=qs.filter(q=>q.a.every(x=>x.trim())).length, who=esc(G.subject||'the contestant'), aiAns=G.amode==='ai';
+    const playMsg=G.mode==='live'?`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. We’re playing LIVE together, so join now and wait for the first question: ${linkFor('play',code)} (game code ${code})`:`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. Tap to play whenever you like: ${linkFor('play',code)} (game code ${code})`;
     app.innerHTML=shell(`
       <div class="hosthead"><div><div class="small">Players’ game code</div><div class="bigcode">${esc(code)}</div>${G.hostKey?`<div class="small" style="margin-top:6px">Your host code: <strong style="color:var(--gold);letter-spacing:.06em">${esc(code)}-${esc(G.hostKey)}</strong> (keep this one to yourself)</div>`:''}</div><div><h2>${esc(G.title||'This week’s game')}</h2><p class="small" style="margin:4px 0 0">Contestant: ${esc(G.subject||'not set yet')} · host: ${esc(G.host||'Dad')}</p></div><span class="pill${open?'':' off'}">${open?'Live':G.status==='closed'?'Finished':'Setting up'}</span></div>
       <p class="status" id="hstat"></p>
-      ${(()=>{ const nq=qs.filter(q=>q.q.trim()).length, na=qs.filter(q=>q.a.every(x=>x.trim())).length, who=esc(G.subject||'the contestant'), aiAns=G.amode==='ai';
-        const subjMsg=`Hi ${G.subject||''}! You’re in the hot seat on the Friday Night Game this week. Put your five answers to each question here, most obvious first, and keep them secret: ${linkFor('answers',code+(G.subjKey?'-'+G.subjKey:''))}`;
-        const playMsg=G.mode==='live'?`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. We’re playing LIVE together, so join now and wait for the first question: ${linkFor('play',code)} (game code ${code})`:`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. Tap to play whenever you like: ${linkFor('play',code)} (game code ${code})`;
-        return `<ol class="checklist">
-        <li class="${nq===qs.length?'done':'now'}"><b>${nq===qs.length?'✓':'1'}</b><div><strong>Questions</strong><span>${nq} of ${qs.length} written${nq<qs.length?'. Fill them in below, or use the AI helpers.':''}</span></div></li>
-        <li class="${na===qs.length?'done':nq===qs.length?'now':''}"><b>${na===qs.length?'✓':'2'}</b><div><strong>${aiAns?'The computer’s answers':`${who}’s answers`}</strong>${open?'':`<div class="choice" style="margin:8px 0 6px"><label><input type="radio" name="hamode" value="person" ${aiAns?'':'checked'}><strong>${G.subject&&G.subject!=='The Computer'?who:'A person'} answers</strong>We send them a private link</label><label><input type="radio" name="hamode" value="ai" ${aiAns?'checked':''} ${sample?'':'disabled'}><strong>The computer answers</strong>No link needed, ready straight away</label></div>`}<span>${na} of ${qs.length} complete${aiAns?'':na<qs.length?(nq<qs.length?'. Finish the questions first, then you can send them.':`. Send ${who} their private link below. It opens a page where they answer the ${qs.length} questions one at a time, and nobody else can see it.`):''}</span></div>
-          ${aiAns||open||nq<qs.length?'':shareRow(subjMsg,'Your Friday Night Game answers',`Send to ${who} on WhatsApp`)}</li>
-        <li class="${open?'done':na===qs.length&&nq===qs.length?'now':''}"><b>${open?'✓':'3'}</b><div><strong>${open?'The game is live':'Open the game'}</strong><span>${open?(G.mode==='live'?'Send the invite, then press “Run the live game” when everyone has joined.':'Send the invite to the family group chat.'):'Players can join once it’s open.'}</span>${open?'':`<div class="choice" style="margin:8px 0 6px"><label><input type="radio" name="hpmode" value="solo" ${G.mode!=='live'?'checked':''}><strong>In their own time</strong>A link each, no time limit</label><label><input type="radio" name="hpmode" value="live" ${G.mode==='live'?'checked':''}><strong>Live game night</strong>Together, 1 minute per question</label></div>`}<p class="status" id="ostat" style="margin:4px 0 0"></p><p class="status" id="ansstat" style="margin:0"></p></div>
-          ${open?shareRow(playMsg,'The Friday Night Game','Invite players on WhatsApp'):(na===qs.length||aiAns)&&nq===qs.length?'<div class="row"><button class="btn gold" id="open" type="button">Open the game</button></div>':'<div class="row"><button class="btn ghost" type="button" disabled>Opens when all answers are in</button></div>'}</li></ol>
-        <div class="tiles">
-          <a class="tile" href="#show-${esc(code)}"><strong>${G.mode==='live'?'Run the live game':'TV reveal show'}</strong><span>${G.mode==='live'?'Your control room. Put it on the TV and start each round':'Reveal the answers to everyone on the big screen'}</span></a>
-          <a class="tile" href="#results-${esc(code)}"><strong>Scoreboard</strong><span>Live scores and everyone’s answers</span></a>
-          <button class="tile" type="button" data-pdf="questions"><strong>Print questions</strong><span>A sheet with lines for writing answers</span></button>
-          <button class="tile" type="button" data-pdf="full"><strong>Print results</strong><span>Answers and scores so far</span></button>
-        </div>
-        <p class="status" id="pstat"></p>`; })()}
-      <details class="panel" id="d-set"${dOpen['d-set']?' open':''}><summary>Game settings</summary>
-          <label for="f-title" style="margin-top:12px">Game name</label><input id="f-title" data-f="title" value="${esc(G.title)}">
-          <div class="two" style="margin-top:10px"><div><label for="f-subject">This week's contestant</label><input id="f-subject" data-f="subject" placeholder="e.g. Sarah" value="${esc(G.subject)}"></div>
-          <div><label for="f-host">Host name</label><input id="f-host" data-f="host" value="${esc(G.host||'Dad')}"></div></div></details>
+      <div class="panel thisweek${String(G.subject||'').trim()?'':' ask'}" style="margin-top:16px">
+          <label for="f-subject" class="askq">${String(G.subject||'').trim()?'In the hot seat this week':'Who’s in the hot seat this week?'}</label>
+          <div class="two"><div><input id="f-subject" data-f="subject" placeholder="Type their name, e.g. Sarah" value="${esc(G.subject)}" autocomplete="off"></div>
+          <div><input id="f-host" data-f="host" aria-label="Host name" placeholder="Host name" value="${esc(G.host||'Dad')}"><p class="small" style="margin:4px 0 0">Host name (shown to players)</p></div></div>
+          ${open?'':`<p class="askq" style="margin:16px 0 6px;font-size:18px">Who gives the five answers?</p><div class="choice" style="margin:0"><label><input type="radio" name="hamode" value="person" ${aiAns?'':'checked'}><strong>${G.subject&&G.subject!=='The Computer'?who:'A person'} answers</strong>We send them a private link</label><label><input type="radio" name="hamode" value="ai" ${aiAns?'checked':''} ${sample?'':'disabled'}><strong>The computer answers</strong>No link needed, ready straight away</label></div>`}
+          ${open?'':`<p class="askq" style="margin:16px 0 6px;font-size:18px">How will the family play?</p><div class="choice" style="margin:0"><label><input type="radio" name="hpmode" value="solo" ${G.mode!=='live'?'checked':''}><strong>In their own time</strong>Everyone plays whenever they like</label><label><input type="radio" name="hpmode" value="live" ${G.mode==='live'?'checked':''}><strong>All together, live</strong>Everyone plays at the same time, 1 minute per question</label></div>`}
+          <p class="small" style="margin:8px 0 0">The game is named after the date automatically: ${esc(G.title||'')}</p></div>
       ${sample?`<details class="panel" id="d-ai"${(dOpen['d-ai']??nqOpen(qs))?' open':''}><summary>AI helpers</summary>
-          <label for="news" style="margin-top:12px">Headlines or topics, one per line</label>
-          <textarea id="news" placeholder="Arsenal top of the Premier League&#10;Black Friday sales&#10;First snow of the winter">${esc(ls.get('fng-news')||'')}</textarea>
-          <div class="row" style="margin-top:10px"><button class="btn gold" id="ai" type="button">Get question ideas</button></div>
-          <p class="status" id="aistat">Ideas fill your empty questions first.</p><p class="status" id="ansstat"></p><div class="ideas" id="ideas"></div></details>`:''}
+          <div class="aibox" style="margin-top:14px"><label for="news" style="font-size:18px">What should this week’s questions be about?</label>
+          <p class="small" style="margin:0 0 4px">Type headlines or topics, one per line, or tap a few below. Leave it empty and the AI picks topical ones.</p>
+          <div class="topics">${['This week’s news','Christmas','Football','Films & TV','Food','Music','Holidays','Our family'].map(t=>`<button type="button" data-topic="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+          <textarea id="news" placeholder="e.g. Arsenal top of the league&#10;Grandma’s 80th birthday&#10;Christmas films">${esc(ls.get('fng-news')||'')}</textarea>
+          <div class="row" style="margin-top:12px"><button class="btn gold" id="ai" type="button">✦ Get question ideas</button></div>
+          <p class="status" id="aistat">Ideas fill your empty questions first.</p></div><div class="ideas" id="ideas"></div></details>`:''}
       ${qs.map((q,i)=>`<div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Question ${i+1}</h3><button class="iconbtn" type="button" data-del="${i}">Remove</button></div>
         <div class="qedit"><div><label for="q${i}">Question</label><textarea id="q${i}" data-f="q.${i}.q" placeholder="Name 5 …">${esc(q.q)}</textarea>
           ${VIDEOS?`<label style="margin-top:12px" for="v${i}">Your reveal video (optional, up to 45 MB)</label>
@@ -538,9 +570,24 @@ function viewHost(code,key){
           <p class="status" id="vs${i}"></p></div>
         ${G.amode==='ai'?`<div class="ans5"><div class="row" style="justify-content:space-between"><label style="margin:0">The computer’s answers, most obvious first</label>${sample?`<button class="iconbtn" type="button" data-aiq="${i}">${q.a.some(x=>x.trim())?'Redo':'Get'} AI answers</button>`:''}</div>${q.a.map((a,r)=>`<div class="row"><b>${r+1}</b><input aria-label="Answer ${r+1}" data-f="q.${i}.a.${r}" value="${esc(a)}"></div>`).join('')}</div>`:`<div class="ans5"><label>Answers</label><p class="note" style="margin:0">${q.a.every(x=>x.trim())?`✓ ${esc(G.subject||'The contestant')} has answered this one. The answers stay hidden until the reveal.`:`Waiting for ${esc(G.subject||'the contestant')} to answer. They’ll fill this in on their own private page.`}</p></div>`}</div></div>`).join('')}
       ${!open&&G.amode!=='ai'?`<div class="panel" style="margin-top:20px"><h3>Send the questions to ${esc(G.subject||'this week’s subject')}</h3>${qs.some(q=>!q.q.trim())?`<p class="small">Once all ${qs.length} questions are written, you’ll be able to send ${esc(G.subject||'them')} a private link here. They answer on their own page, so the answers never show on yours.</p>`:`<p class="small">This private link opens a page where ${esc(G.subject||'they')} answer${G.subject?'s':''} the questions one at a time. Nobody else can open it.</p>${shareRow(`Hi ${G.subject||''}! You’re in the hot seat on the Friday Night Game this week. Answer the questions here, five answers each, most obvious first, and keep them secret: ${linkFor('answers',code+(G.subjKey?'-'+G.subjKey:''))}`,'Your Friday Night Game questions',`Send to ${esc(G.subject||'them')} on WhatsApp`)}`}</div>`:''}
-      <div class="row" style="margin-top:20px">${qs.length<10?'<button class="btn ghost" id="addq" type="button">Add a question</button>':''}
-        ${open?'<button class="btn red" id="close" type="button">End the game</button><button class="btn ghost" id="unopen" type="button">Back to setup</button>':''}</div>
+      ${qs.length<10&&!open?'<div class="row" style="margin-top:14px"><button class="btn ghost" id="addq" type="button">+ Add a question</button></div>':''}
+      <div class="panel startbox${open?' live':''}" style="margin-top:20px">
+        <h2 style="margin:0 0 6px">${open?'Your game is open!':'Start the game'}</h2>
+        <p class="lede" style="margin:0 0 14px">${open?(G.mode==='live'?'Now invite the family. When everyone has joined, press “Run the live game”.':'Now invite the family. Press the green button to send them the game.'):(nq<qs.length?`First write all ${qs.length} questions above (${nq} done so far).`:(na<qs.length&&!aiAns)?`Waiting for ${who} to answer (${na} of ${qs.length} done). Send them their link above.`:'Everything is ready. Press the button to let the family play.')}</p>
+        ${open?shareRow(playMsg,'The Friday Night Game','Invite the family on WhatsApp'):(na===qs.length||aiAns)&&nq===qs.length?'<button class="btn gold bigbtn" id="open" type="button">Start the game</button>':''}
+        <p class="status" id="ostat"></p><p class="status" id="ansstat"></p>
+        ${open?'<div class="row" style="margin-top:10px"><button class="btn ghost" id="unopen" type="button">Back to setup</button><button class="btn red" id="close" type="button">End the game</button></div>':''}
+      </div>
+      <h2 style="margin:28px 0 4px">On game night</h2><p class="small" style="margin:0">Use these on the night itself.</p>
+      <div class="tiles">
+        <a class="tile" href="#show-${esc(code)}"><strong>${G.mode==='live'?'Run the live game':'TV reveal show'}</strong><span>${G.mode==='live'?'Your control room. Put it on the TV and start each round.':'Reveal the answers to everyone on the big screen.'}</span></a>
+        <a class="tile" href="#results-${esc(code)}"><strong>Scoreboard</strong><span>Live scores and everyone’s answers.</span></a>
+        <button class="tile" type="button" data-pdf="questions"><strong>Print questions</strong><span>A sheet with lines for writing answers.</span></button>
+        <button class="tile" type="button" data-pdf="full"><strong>Print results</strong><span>Answers and scores so far.</span></button>
+      </div>
+      <p class="status" id="pstat"></p>
 `);
+    { const fs=$('#f-subject'); if(fs){ if(!String(G.subject||'').trim()&&!document.activeElement.closest?.('input,textarea')) setTimeout(()=>fs.focus(),50); fs.addEventListener('change',()=>{ const y=window.scrollY; draw(); window.scrollTo(0,y); }); } }
     copyBtns(app); app.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>navigator.share({text:b.dataset.share}).catch(()=>{}));
     app.querySelectorAll('details[id]').forEach(d=>d.ontoggle=()=>{ dOpen[d.id]=d.open; });
     app.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>printPDF(code,b.dataset.pdf,$('#pstat')));
@@ -551,7 +598,8 @@ function viewHost(code,key){
       if(p[0]==='q'){ const i=+p[1], q=qlist(G)[i]; if(p[2]==='q'){ q.q=el.value; q.ai=null; } else q.a[+p[3]]=el.value; G.qs=Object.assign({},G.qs,{[i]:q}); sv.patch({qs:{[i]:p[2]==='q'?{q:el.value,ai:null}:{a:q.a}}}); }
       else { const v=f==='guesses'?+el.value:el.value; G[f]=v; sv.patch({[f]:v}); }
     }));
-    $('#news').oninput=e=>ls.set('fng-news',e.target.value);
+    $('#news')&&($('#news').oninput=e=>ls.set('fng-news',e.target.value));
+    app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{ const t=$('#news'); t.value=(t.value.trim()?t.value.trim()+'\n':'')+b.dataset.topic; ls.set('fng-news',t.value); b.disabled=true; b.style.opacity=.5; });
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const qs=qlist(G); if(qs.length<=1) return; qs.splice(+b.dataset.del,1); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); });
     const add=$('#addq'); if(add) add.onclick=()=>{ const qs=qlist(G); qs.push(emptyQ()); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); };
     app.querySelectorAll('[data-vid]').forEach(inp=>inp.onchange=async()=>{
@@ -593,7 +641,7 @@ function viewHost(code,key){
         let i=where==='next'?qs.findIndex(q=>!q.q.trim()):+where; if(i<0) i=0;
         qs[i]=Object.assign(qs[i],{q:ideaList[k].q,ai:null}); G.qs=qsObj(qs); sv.replace(G); ideaList[k].used=true;
         draw(); const st=$('#aistat'); if(st) st.textContent=`Added as question ${i+1}. Scroll back up for more ideas.`;
-        const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.style.outline='4px solid var(--gold)'; t.style.background='#fff7c2'; setTimeout(()=>{ t.style.outline=''; t.style.background=''; },2500); } }); };
+        const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.style.outline='4px solid var(--gold)'; t.style.background='#2a46e8'; setTimeout(()=>{ t.style.outline=''; t.style.background=''; },2500); } }); };
     renderIdeas();
     $('#ai')&&($('#ai').onclick=async()=>{
       if(!sample) return; const st=$('#aistat'), b=$('#ai'); b.disabled=true; st.textContent='Thinking up questions…';
@@ -638,7 +686,7 @@ function viewPlay(code){
   let G, P=null, gotP=false, started=false, qi=0, saveFailed=false;
   const pref=db.doc(`games/${code}/players/${uid}`);
   app.innerHTML=shell('<p class="lede">Finding game '+esc(code)+'…</p>');
-  pref.get().then(s=>{P=s.exists?s.data():null;}).catch(()=>{}).finally(()=>{gotP=true;ready();});
+  pref.get().then(s=>{P=s.exists?thaw(s.data()):null;}).catch(()=>{}).finally(()=>{gotP=true;ready();});
   watchGame(code,(g,why)=>{ if(g===undefined){ if(!started) msg('Still looking…','<p>The game is taking a while to load. Check your connection and the code.</p>'); return; } G=g; if(started&&G.mode==='live'&&P) liveUpdate(); else ready(); });
   const qs=()=>qlist(G);
   let screen='', liveTimer=null, revealing=false;
