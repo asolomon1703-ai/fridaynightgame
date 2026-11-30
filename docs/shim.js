@@ -3,7 +3,7 @@
    the browser's own voice (voiceover) and normal file downloads (PDFs). */
 (function(){
   const C = window.FNG_CONFIG || null;
-  const ready = C ? Promise.resolve({ url: C.supabaseUrl || '', key: C.supabaseKey || '', ai: !!C.geminiKey }) : fetch('/api/config').then(r => r.json()).catch(() => ({}));
+  const ready = C ? Promise.resolve({ url: C.supabaseUrl || '', key: C.supabaseKey || '', ai: !!(C.supabaseUrl && C.supabaseKey) }) : fetch('/api/config').then(r => r.json()).catch(() => ({}));
   window.__baseUrl = location.origin + location.pathname.replace(/index\.html$/, '');
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -64,20 +64,17 @@
   const sample = Object.assign(async (input, opts) => { const v = await sample.raw(input, opts); return { text: v, truncated: false }; }, {
     raw: async (input, opts) => {
       const prompt = typeof input === 'string' ? input : input.map(m => m.content).join('\n\n');
-      if (C && C.geminiKey) {
-        const models = [C.geminiModel || 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+      if (C && C.supabaseUrl && C.supabaseKey) {
         let lastErr;
-        for (let i = 0; i < models.length; i++) {
-          if (opts && opts.signal && opts.signal.aborted) break;
+        for (let i = 0; i < 2; i++) {
           let r, j;
           try {
-            r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(models[i]) + ':generateContent?key=' + encodeURIComponent(C.geminiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.7 } }), signal: opts && opts.signal });
+            r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/ai', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', apikey: C.supabaseKey }, /^eyJ/.test(C.supabaseKey) ? { Authorization: 'Bearer ' + C.supabaseKey } : {}), body: JSON.stringify({ prompt }), signal: opts && opts.signal });
             j = await r.json().catch(() => ({}));
           } catch (err) { if (err && err.name === 'AbortError') throw err; lastErr = err; continue; }
-          if (r.ok) return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('');
-          lastErr = new Error((j.error && j.error.message) || 'AI error'); lastErr.code = r.status === 429 ? 'rate_limited' : 'unavailable';
-          if (r.status === 400 || r.status === 401 || r.status === 403) throw lastErr;
-          await new Promise(res => setTimeout(res, 600 * (i + 1)));
+          if (r.ok) return j.text || '';
+          lastErr = new Error(j.error || 'AI error'); lastErr.code = r.status === 429 ? 'rate_limited' : 'unavailable';
+          if (r.status < 500) throw lastErr;
         }
         throw lastErr || new Error('AI error');
       }
