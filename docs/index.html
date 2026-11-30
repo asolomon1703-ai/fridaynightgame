@@ -72,6 +72,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--gold);color:#0a1a7a;font-weight:800;font-size:14px;white-space:nowrap}
 .pill.off{background:#8ea0ff}
 .qedit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:16px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:10px;max-width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:#fff;color:#0a1a7a;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.35),0 4px 0 #b8931a;border-left:6px solid var(--gold);animation:toastin .4s cubic-bezier(.2,1.4,.4,1) both}
+.toast i{font-style:normal;font-size:22px}
+.toast.out{animation:toastout .5s ease-in both}
+@keyframes toastin{from{transform:translateY(20px) scale(.95);opacity:0}}
+@keyframes toastout{to{transform:translateX(30px);opacity:0}}
+.bell{margin-top:10px;font-weight:800}
 .qcard{position:relative;margin-top:22px;padding:clamp(16px,2.4vw,26px);border-radius:22px;background:linear-gradient(165deg,#1d3ff0 0%,#0d23a0 55%,#0a1c86 100%);border:2px solid var(--edge);box-shadow:0 8px 0 #061258,0 18px 40px rgba(0,0,0,.25);animation:fadein .5s var(--d,0s) both;transition:border-color .3s,box-shadow .3s}
 .qcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 12% 0%,rgba(255,217,59,.14),transparent 45%)}
 .qcard:focus-within{border-color:var(--gold);box-shadow:0 8px 0 #061258,0 0 0 4px rgba(255,217,59,.2),0 18px 40px rgba(0,0,0,.3)}
@@ -130,11 +137,18 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .aipanel .topics button{border-color:#4b6bff;background:#0a1d8c}
 .aipanel .topics button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0a1a7a}
 .aipanel .topics button[aria-pressed="true"]::before{content:"✓ "}
-.aipanel #news{min-height:0;background:#071a80}
 .aigo{min-height:54px;padding:0 26px;font-size:18px}
 .aigo[disabled]{opacity:.85;cursor:wait}
 .aigo[disabled] span{display:inline-block;animation:spin 1s linear infinite}
 .ideabar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px clamp(14px,2.2vw,22px);background:#071a80;border-top:2px solid var(--edge)}
+.topicbox{display:block;margin:4px 0 0;padding:14px;border-radius:16px;background:linear-gradient(#0f27a8,#071a80);border:2px solid #4b6bff;cursor:text;transition:border-color .15s,box-shadow .15s}
+.topicbox:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,59,.2)}
+.tbhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800;font-size:17px}
+.tbhead i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#051259;border:2px solid var(--gold);color:var(--gold);font-style:normal;font-size:16px}
+.tbhead small{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.aipanel .topicbox textarea{display:block;width:100%;min-height:84px;margin:0;padding:12px 14px;border:0;border-radius:12px;background:#051259;color:#fff;font:700 18px/1.45 "Barlow Semi Condensed",sans-serif;resize:vertical;box-shadow:inset 0 2px 8px rgba(0,0,0,.3)}
+.aipanel .topicbox textarea:focus{box-shadow:inset 0 2px 8px rgba(0,0,0,.3)}
+.aipanel .topicbox textarea::placeholder{color:#6f84f0;font-weight:600}
 .ideabar[hidden]{display:none}
 .aipanel #aistat:empty{display:none}
 #fillall{border-color:var(--gold);color:var(--gold);font-weight:800}
@@ -188,12 +202,17 @@ td select{min-height:34px;padding:2px 6px;font-size:14px;width:auto}
 .tv .ctl{position:relative;z-index:3;height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;background:#051259}
 .tv .pp{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--gold);color:#0a1a7a;font:800 14px "Barlow Semi Condensed",sans-serif;cursor:pointer;display:grid;place-items:center}
 .tv .vo{flex:none;border:1px solid var(--edge);background:transparent;color:#fff;border-radius:8px;padding:4px 10px;font:700 14px "Barlow Semi Condensed",sans-serif;cursor:pointer;min-height:34px}
-.tv .bar{flex:1;display:flex;gap:3px;height:100%;align-items:center}
-.tv .bar button{flex:1;height:22px;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center}
-.tv .bar button::before{content:"";display:none}
-.tv .bar button b{display:block;height:5px;width:0;background:var(--gold);border-radius:3px;box-shadow:-200px 0 0 200px transparent}
-.tv .bar button{background:linear-gradient(#2a49e8,#2a49e8) center/100% 5px no-repeat;border-radius:3px}
-.tv .bar button:hover{background-size:100% 8px}
+
+
+
+
+
+
+.tv .bar{position:relative;flex:1;height:100%}
+.tv .bar .track{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;transition:height .15s,margin .15s}
+.tv .bar:hover .track{height:7px;margin-top:-3.5px}
+.tv .bar .track b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe56b,var(--gold));border-radius:2px}
+.tv .bar button{position:absolute;top:0;bottom:0;border:0;padding:0;background:none;cursor:pointer}
 .tv .big{position:absolute;inset:0 0 44px;display:grid;place-items:center;background:rgba(5,18,89,.55);border:0;color:#fff;cursor:pointer;font:inherit;z-index:2}
 .tv .big[hidden]{display:none}
 .tv .big span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:30px Bungee,sans-serif;box-shadow:0 5px 0 #b8931a;transition:transform .15s}
@@ -202,10 +221,10 @@ td select{min-height:34px;padding:2px 6px;font-size:14px;width:auto}
 .tv .scene{overflow:hidden;isolation:isolate}
 .tv .scene::before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(circle at 30% 30%,rgba(255,217,59,.16),transparent 35%),radial-gradient(circle at 70% 70%,rgba(120,160,255,.22),transparent 40%);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(6%,-5%) rotate(8deg)}}
-.tv .lay{position:absolute;inset:0;display:grid;place-items:center;padding:14px 18px;animation:layin .7s cubic-bezier(.2,.8,.2,1) both}
-.tv .lay.out{animation:layout .55s ease-in both;pointer-events:none}
-@keyframes layin{from{opacity:0;transform:translateX(40px) scale(.97);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-@keyframes layout{to{opacity:0;transform:translateX(-40px) scale(.97);filter:blur(4px)}}
+.tv .lay{position:absolute;inset:0;display:grid;place-items:center;padding:14px 18px;animation:layin .45s cubic-bezier(.2,.8,.2,1) both}
+.tv .lay.out{animation:layout .35s ease-in both;pointer-events:none}
+@keyframes layin{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes layout{to{opacity:0;transform:scale(.98)}}
 .tv .cap.swap{animation:capin .5s ease-out both}
 @keyframes capin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .v-title{font:clamp(30px,6vw,60px)/.95 Bungee,Impact,sans-serif;color:var(--gold);text-shadow:0 5px 0 #0a1a7a;animation:zoomIn .9s cubic-bezier(.2,1.5,.4,1) .2s both}
@@ -352,8 +371,8 @@ details.panel>summary::-webkit-details-marker{display:none}
 @media (max-width:860px){.hero-grid,.stage,.qedit{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.two,.share{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:42px minmax(0,1fr) auto;min-height:54px}.slot .n{width:36px;height:36px;font-size:18px}table{font-size:13px}}
 </style>
-<script src="config.js?v=1796073020"></script>
-<script src="shim.js?v=1796073020"></script>
+<script src="/fridaynightgame/config.js?v=1796074461"></script>
+<script src="/fridaynightgame/shim.js?v=1796074461"></script>
 </head>
 <body>
 <header class="top"><a class="brand" href="#home">The Friday Night Game</a><button class="iconbtn" id="mute" type="button">Sound on</button></header>
@@ -382,7 +401,8 @@ const thaw = x => x==null ? x : JSON.parse(JSON.stringify(x)); // stored data ar
 const emptyQ = () => ({q:'', a:['','','','',''], v:null});
 const qlist = G => Array.from({length:G.n||0}, (_,i) => Object.assign(emptyQ(), (G.qs||{})[i]||{}));
 const qsObj = arr => Object.fromEntries(arr.map((q,i)=>[String(i), q]));
-const linkFor = (view, code) => (ART_URL || '') + '#' + view + '-' + code;
+const prettyPath = h => { const m=String(h||'').match(/^(host|play|answers|results|show)-(.+)$/); return window.__base+(m?(m[1]==='play'?m[2]:m[1]+'/'+m[2]):''); };
+const linkFor = (view, code) => window.__base ? location.origin + prettyPath(view+'-'+code) : (ART_URL || '') + '#' + view + '-' + code;
 const plural = (n,w) => n + ' ' + w + (n===1?'':'s');
 
 /* ---------- sound ---------- */
@@ -512,67 +532,111 @@ async function printPDF(code,mode,st){
   try{
     const [jsPDF,gs,ps]=await Promise.all([loadPDF(),db.doc('games/'+code).get(),db.collection('games/'+code+'/players').get()]);
     const G=thaw(gs.data()), qs=qlist(G), players=ps.docs.map(d=>thaw(d.data())).sort((a,b)=>totalOf(b)-totalOf(a));
-    if(mode!=='questions'&&sample){ const need=qs.map((q,i)=>i).filter(i=>qs[i].q.trim()&&!(Array.isArray(qs[i].ai)&&qs[i].ai.some(Boolean))); if(need.length){ st.textContent='Getting the computer’s answers for the sheet…'; try{ const res=await aiAnswers(need.map(i=>qs[i].q)); const patch={qs:{}}; need.forEach((i,k)=>{ if(res[k]){ qs[i].ai=res[k]; patch.qs[i]={ai:res[k]}; } }); try{ await db.doc('games/'+code).update(patch); }catch(e){} }catch(e){} st.textContent='Making your PDF…'; } }
-    const doc=new jsPDF({unit:'mm',format:'a4'}), W=210, M=18; let y=M;
-    const need=h=>{ if(y+h>297-M){ doc.addPage(); y=M; } };
-    const txt=(t,size=11,bold=false,indent=0,gap=1.5)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); const lines=doc.splitTextToSize(plain(t),W-2*M-indent); const h=lines.length*size*0.42+gap; need(h); doc.text(lines,M+indent,y+size*0.35); y+=h; };
-    const rule=()=>{ need(4); doc.setDrawColor(180); doc.line(M,y+1,W-M,y+1); y+=5; };
-    txt('The Friday Night Game',22,true,0,2); txt(`${G.title||code}  ·  Contestant: ${G.subject||'-'}  ·  Code ${code}`,11,false,0,4);
+    const hasAI=q=>Array.isArray(q.ai)&&q.ai.some(Boolean);
+    if(mode!=='questions'&&sample){ for(let attempt=0;attempt<2;attempt++){ const need=qs.map((q,i)=>i).filter(i=>qs[i].q.trim()&&!hasAI(qs[i])); if(!need.length) break;
+      st.textContent='Getting the computer’s answers for every question…';
+      try{ const res=await aiAnswers(need.map(i=>qs[i].q)); const patch={qs:{}}; need.forEach((i,k)=>{ if(res[k]&&res[k].some(Boolean)){ qs[i].ai=res[k]; patch.qs[i]={ai:res[k]}; } }); if(Object.keys(patch.qs).length){ try{ await db.doc('games/'+code).update(patch); }catch(e){} } }catch(e){} } st.textContent='Making your PDF…'; }
+    const doc=new jsPDF({unit:'mm',format:'a4'}), W=210, H=297, M=14, CW=W-2*M; let y=0;
+    const NAVY=[10,26,122], BLUE=[21,50,201], GOLD=[255,217,59], RED=[230,57,46], GREEN=[30,160,95], INK=[20,24,50], SOFT=[110,120,160], LINE=[214,220,245], TINT=[240,243,255];
+    const F=(size,bold,col)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(...(col||INK)); };
+    const T=(t,x,yy,o)=>doc.text(plain(t),x,yy,o);
+    const fit=(t,w,size)=>{ doc.setFontSize(size); return doc.splitTextToSize(plain(t),w); };
+    const header=(sub)=>{ doc.setFillColor(...NAVY); doc.rect(0,0,W,30,'F'); doc.setFillColor(...BLUE); doc.rect(0,30,W,2.5,'F'); doc.setFillColor(...GOLD); doc.rect(0,32.5,W,1,'F');
+      F(20,true,GOLD); T('THE FRIDAY NIGHT GAME',M,14); F(10.5,false,[220,226,255]); T(sub,M,22);
+      doc.setFillColor(...GOLD); doc.roundedRect(W-M-36,8,36,15,3,3,'F'); F(7,true,NAVY); T('GAME CODE',W-M-18,13,{align:'center'}); F(13,true,NAVY); T(code,W-M-18,20.5,{align:'center'}); y=42; };
+    const page=()=>{ doc.addPage(); header(`${G.title||''}  -  continued`); };
+    const need=h=>{ if(y+h>H-16) page(); };
+    const footer=()=>{ const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){ doc.setPage(i); F(8,false,SOFT); T(`The Friday Night Game  -  ${G.title||code}`,M,H-8); T(`Page ${i} of ${n}`,W-M,H-8,{align:'right'}); } };
+    const subj=G.subject||'The contestant';
+    header(`${G.title||'This week'}   -   ${subj} in the hot seat   -   hosted by ${G.host||'Dad'}`);
     if(mode==='questions'){
-      txt(`${G.subject||'Contestant'}: give five answers to each question, most obvious first.`,11,false,0,5);
-      qs.forEach((q,i)=>{ need(60); txt(`${i+1}. ${q.q}`,14,true,0,3); for(let r=1;r<=5;r++){ need(9); doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(String(r),M+2,y+5); doc.setDrawColor(160); doc.line(M+9,y+6,W-M,y+6); y+=9; } y+=5; });
+      F(11,false,INK); T(`${subj}: write five answers to each question, from the most obvious (1) to the least obvious (5).`,M,y); y+=8;
+      qs.forEach((q,i)=>{ const lines=fit(q.q,CW-22,13); const h=12+lines.length*5.6+5*9.5; need(h+4);
+        doc.setDrawColor(...LINE); doc.setFillColor(...TINT); doc.roundedRect(M,y,CW,h,3,3,'FD');
+        doc.setFillColor(...NAVY); doc.roundedRect(M+4,y+4,12,10,2,2,'F'); F(11,true,GOLD); T(String(i+1),M+10,y+11,{align:'center'});
+        F(13,true,INK); doc.text(lines,M+20,y+10.5); let yy=y+12+lines.length*5.6;
+        for(let r=1;r<=5;r++){ doc.setFillColor(...GOLD); doc.circle(M+10,yy+3.2,3,'F'); F(9,true,NAVY); T(String(r),M+10,yy+4.4,{align:'center'}); doc.setDrawColor(170,178,210); doc.line(M+17,yy+5.5,M+CW-6,yy+5.5); yy+=9.5; }
+        y+=h+5; });
     } else {
-      txt(`Scores so far (${plural(players.length,'player')})`,14,true,0,2);
-      if(!players.length) txt('Nobody has played online yet.',11);
-      players.forEach((p,i)=>txt(`${i+1}.  ${p.name}  -  ${String(totalOf(p))} points${p.done||p.manual?'':'  (still playing)'}`,11));
-      y+=3; rule();
+      // scoreboard
+      const rows=Math.max(1,players.length), hb=14+rows*8.5; need(hb);
+      doc.setDrawColor(...LINE); doc.setFillColor(255,255,255); doc.roundedRect(M,y,CW,hb,3,3,'FD');
+      F(13,true,NAVY); T('SCOREBOARD',M+5,y+8.5); F(9,false,SOFT); T(`${players.length} ${players.length===1?'player':'players'}  -  ${qs.length} questions`,M+CW-5,y+8.5,{align:'right'}); let yy=y+13;
+      if(!players.length){ F(10.5,false,SOFT); T('Nobody has played online yet.',M+5,yy+5); }
+      players.forEach((p,i)=>{ if(i===0){ doc.setFillColor(255,246,200); doc.rect(M+1,yy,CW-2,8.5,'F'); }
+        doc.setFillColor(...(i===0?GOLD:i<3?[200,210,255]:TINT)); doc.circle(M+9,yy+4.25,3.2,'F'); F(9,true,NAVY); T(String(i+1),M+9,yy+5.4,{align:'center'});
+        F(11,i===0,INK); T(`${p.name||'Player'}${p.done||p.manual?'':'  (still playing)'}`,M+16,yy+5.6); F(11,true,i===0?NAVY:INK); T(`${fmtPts(totalOf(p))} pts`,M+CW-5,yy+5.6,{align:'right'}); yy+=8.5; });
+      y+=hb+7;
       qs.forEach((q,i)=>{
-        need(50); txt(`${i+1}. ${q.q}`,14,true,0,3);
-        txt(`${G.subject||'Contestant'}'s answers:  ${q.a.map((a,r)=>`${r+1}. ${a}`).join('   ')}`,11,false,0,2);
-        if(Array.isArray(q.ai)&&q.ai.some(Boolean)) txt(`The computer said:  ${q.ai.map((a,r)=>`${r+1}. ${a}`).join('   ')}`,11,false,0,2);
-        const rows=players.filter(p=>!p.manual).map(p=>{ const R=(p.rounds||{})[i]; return R?`${p.name}: ${R.g.filter(Boolean).join(', ')||'(blank)'}  -  ${ptsOf(R)?`matched number ${R.m.find(Boolean)}${(R.f||[]).includes(0.5)?' (half)':''}, ${ptsOf(R)} points`:'0 points'}`:`${p.name}: not answered yet`; });
-        if(rows.length){ txt('Players:',11,true,0,1); rows.forEach(r=>txt(r,11,false,4,1)); }
-        y+=2; rule();
-      });
+        const lines=fit(q.q,CW-24,13), guesses=players.filter(p=>!p.manual), gRows=Math.max(1,guesses.length);
+        const tableH=8+5*7.5, guessH=8+gRows*6.5, h=10+lines.length*5.6+tableH+guessH+6;
+        need(Math.min(h,H-60));
+        doc.setDrawColor(...LINE); doc.setFillColor(255,255,255); doc.roundedRect(M,y,CW,h,3,3,'FD');
+        doc.setFillColor(...NAVY); doc.roundedRect(M,y,CW,lines.length*5.6+9,3,3,'F'); doc.rect(M,y+lines.length*5.6+5,CW,4,'F');
+        doc.setFillColor(...GOLD); doc.roundedRect(M+4,y+3.5,13,lines.length*5.6+2,2,2,'F'); F(12,true,NAVY); T('Q'+(i+1),M+10.5,y+4.5+lines.length*2.8+1.5,{align:'center'});
+        F(13,true,[255,255,255]); doc.text(lines,M+21,y+8.2); let yy=y+lines.length*5.6+13;
+        // answers table
+        const c1=M+5, c2=M+16, c3=M+CW/2+6, cw=CW/2-14;
+        F(8,true,SOFT); T('#',c1,yy); T(`${subj.toUpperCase()}'S ANSWER`,c2,yy); T('THE COMPUTER SAID',c3,yy); T('POINTS',M+CW-5,yy,{align:'right'}); yy+=3;
+        const aiList=hasAI(q)?q.ai:null;
+        for(let r=0;r<5;r++){ if(r%2===0){ doc.setFillColor(...TINT); doc.rect(M+2,yy,CW-4,7.5,'F'); }
+          doc.setFillColor(...GOLD); doc.circle(c1+1.5,yy+3.75,2.8,'F'); F(9,true,NAVY); T(String(r+1),c1+1.5,yy+4.9,{align:'center'});
+          F(10.5,true,INK); T(fit(q.a[r]||'-',cw,10.5)[0],c2,yy+5.1);
+          const ai=aiList?aiList[r]:'', match=ai&&q.a.some(x=>same(x,ai)||norm(x)===norm(ai));
+          F(10.5,false,match?GREEN:INK); T(ai?fit(ai,cw-14,10.5)[0]:(r===0?'(not available)':''),c3,yy+5.1); if(match){ F(7.5,true,GREEN); T('MATCH',c3+cw-2,yy+5,{align:'right'}); }
+          F(9.5,true,SOFT); T(`${r+1} pt${r?'s':''}`,M+CW-5,yy+5.1,{align:'right'}); yy+=7.5; }
+        if(aiList){ const n=aiList.filter(a=>q.a.some(x=>same(x,a)||norm(x)===norm(a))).length; F(8.5,false,SOFT); T(`The computer matched ${n} of ${subj}'s 5 answers.`,c3,yy+4); }
+        yy+=7;
+        // guesses
+        F(8,true,SOFT); T('GUESSES',c1,yy); yy+=2;
+        if(!guesses.length){ F(10,false,SOFT); T('No guesses yet.',c1,yy+5); }
+        guesses.forEach(p=>{ const R=(p.rounds||{})[i], pts=ptsOf(R), g=R?R.g.filter(Boolean).join(', '):'';
+          F(10.5,true,INK); T(p.name||'Player',c1,yy+5); F(10.5,false,R?INK:SOFT); T(R?(g||'(blank)'):'not answered yet',M+50,yy+5);
+          const lab=R?(pts?`+${fmtPts(pts)}${(R.f||[]).includes(0.5)?' (half)':''}`:'0'):'';
+          if(lab){ doc.setFillColor(...(pts?GREEN:[200,205,225])); const w=doc.getTextWidth(plain(lab))+6; doc.roundedRect(M+CW-5-w,yy+1.2,w,5.4,2.5,2.5,'F'); F(9,true,[255,255,255]); T(lab,M+CW-5-w/2,yy+5,{align:'center'}); }
+          yy+=6.5; });
+        y+=h+6; });
     }
-    const name=`friday-night-game-${code}-${mode==='questions'?'questions':'answers-and-scores'}.pdf`;
+    footer();
+    const name=`friday-night-game-${code}-${mode==='questions'?'questions':'everything'}.pdf`;
     if(!downloads){ st.textContent='Downloads aren’t available in this view. Open the page on a computer to save the PDF.'; return; }
     await downloads.save({filename:name,data:doc.output('blob')});
-    st.textContent='PDF ready. Open it and print.';
+    st.textContent=mode!=='questions'&&qs.some(q=>q.q.trim()&&!hasAI(q))?'PDF ready. The computer couldn’t answer every question this time; try again for the full set.':'PDF ready. Open it and print.';
   }catch(e){ st.textContent=e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser to print.':'Couldn’t make the PDF. Check your connection and try again.'; }
 }
 /* ---------- how-to-play video ---------- */
 const ANS=['Snowman','Snowball','Snowflake','Snowboard','Snowdrop'];
 const typed=(t,start=0,step=.045)=>[...t].map((c,k)=>`<span style="animation-delay:${(start+k*step).toFixed(2)}s">${c===' '?'&nbsp;':esc(c)}</span>`).join('');
 const SCENES=[
- {t:'Welcome to The Friday Night Game. Here’s how it works.',d:4200,h:()=>`<div>${[[12,18,.1],[82,22,.7],[20,78,1.2],[86,74,.4],[50,10,1.6],[8,50,.9],[92,48,1.9]].map(([x,y,dl])=>`<i class="v-spark" style="left:${x}%;top:${y}%;animation-delay:${dl}s"></i>`).join('')}<div class="v-title">The Friday<br>Night Game</div><div class="v-sub">How well do you <span style="color:var(--gold)">really</span> know them?</div></div>`},
- {t:'Each week, one person goes in the hot seat. It could be family, a friend or a colleague.',d:6200,h:()=>`<div><div class="v-seat"><div class="v-beam"></div>${['Mum','Ben','Sam','Leah','Josh'].map((n,k)=>`<div class="who pop${k===2?' on':''}" style="animation-delay:${k*.12}s">${k===2?'<i style="animation:pop .5s 3.2s both"></i>':'<i></i>'}${n}</div>`).join('')}</div><div class="v-badge">🔥 Sam is in the hot seat</div></div>`},
- {t:'The host writes six questions about anything: the news, a hobby, or something personal. Each one asks for five answers.',d:7500,h:()=>`<div><div class="paper pop" style="margin:0 auto 18px;width:max-content">❄ SNOW HITS BRITAIN</div><div class="tvq v-type">${typed('Name 5 words beginning with SNOW',1.1)}</div><div class="v-chips"><span style="animation-delay:3s">Question 1 of 6</span></div></div>`},
- {t:'In private, Sam gives five answers, from the most obvious to the least obvious.',d:7800,h:()=>`<div class="v-phone pop"><div class="v-lock">🔒 Only Sam sees this</div><div class="mini" style="width:100%">${ANS.map((a,k)=>`<div class="fade" style="animation-delay:${.7+k*.75}s"><b>${k+1}</b>${a}<small>${k===0?'obvious':k===4?'sneaky':''}</small></div>`).join('')}</div></div>`},
- {t:'Everyone else plays on their phone, with just one guess for each question.',d:6800,h:()=>`<div class="v-phones">${[['Mum','Snowman'],['Ben','Snowdrop'],['Leah','Snow White']].map(([n,g],k)=>`<div class="phone pop" style="animation-delay:${k*.35}s">${n}<i class="dots" style="font-style:normal;animation-delay:${.5+k*.35}s,${.5+k*.35}s">•••</i><span style="animation-delay:${2.4+k*.7}s">${g}</span></div>`).join('')}</div>`},
- {t:'Then comes the big reveal. The answers flip over one at a time, from 1 to 5.',d:8200,h:()=>`<div class="v-board">${ANS.map((a,k)=>`<div class="v-card${k===0||k===4?' hit':''}" style="animation-delay:${.6+k*1.15}s"><div class="back">${k+1}</div><div class="front"><b>${k+1}</b>${a}<small>${k===0?'Mum':k===4?'Ben':''}</small></div></div>`).join('')}</div>`},
- {t:'Match their number 1 for 1 point, up to 5 points for their number 5. Close guesses get half points.',d:8400,h:()=>`<div><div class="v-ladder">${[1,2,3,4,5].map(n=>`<div style="height:${n*20}%;animation-delay:${.2+n*.25}s">${n}<small>${n===1?'obvious':n===5?'sneaky':''}</small></div>`).join('')}</div><div class="v-chips"><span class="g" style="animation-delay:2.2s">Mum +1</span><span class="g" style="animation-delay:2.8s">Ben +5</span><span style="animation-delay:3.6s">“Snow” ≈ half points</span><span style="animation-delay:4.4s">Leah 0</span></div></div>`},
- {t:'You also see what the computer guessed, so you can find out if you beat the machine.',d:7000,h:()=>`<div><div class="v-bot">🤖</div><div class="mini" style="margin:8px auto 0">${['Snowman','Snowball','Snowflake','Snow White','Snowstorm'].map((a,k)=>`<div class="fade" style="animation-delay:${.6+k*.4}s"><b>${k+1}</b>${a}<small>${k<3?'✓ matches Sam':''}</small></div>`).join('')}</div></div>`},
- {t:'After six questions, the most points wins the week!',d:6500,h:()=>`<div style="position:relative;width:100%;height:100%;display:grid;place-items:center">${Array.from({length:26},(_,k)=>`<i class="v-conf" style="left:${(k*37)%100}%;background:${['#ffd93b','#ff5a4c','#8ea0ff','#fff'][k%4]};animation-duration:${2.2+(k%5)*.4}s;animation-delay:${1.6+(k%7)*.15}s"></i>`).join('')}<div><div class="tvq pop" style="color:var(--gold);animation-delay:1.4s">★ Ben wins! ★</div><div class="v-pod">${[['Mum',14,2,70],['Ben',19,1,100],['Leah',9,3,50]].map(([n,p,r,h],k)=>`<div><span class="fade" style="animation-delay:${.4+k*.3}s">${n} · ${p}</span><i style="height:${h}px;animation-delay:${.1+k*.25}s">${r}</i></div>`).join('')}</div></div></div>`},
- {t:'That’s it! Create a game, send the link, and see who really knows them.',d:5200,h:()=>`<div><div class="v-title" style="font-size:clamp(26px,4.6vw,46px)">Your turn!</div><div class="v-sub">Set six questions · pick the hot seat · share the link</div><div class="v-cta">Create a new game</div></div>`}
+ {t:'Welcome to The Friday Night Game. Here’s how it works.',d:3570,h:()=>`<div>${[[12,18,.1],[82,22,.7],[20,78,1.2],[86,74,.4],[50,10,1.6],[8,50,.9],[92,48,1.9]].map(([x,y,dl])=>`<i class="v-spark" style="left:${x}%;top:${y}%;animation-delay:${dl}s"></i>`).join('')}<div class="v-title">The Friday<br>Night Game</div><div class="v-sub">How well do you <span style="color:var(--gold)">really</span> know them?</div></div>`},
+ {t:'Each week, one person goes in the hot seat. It could be family, a friend or a colleague.',d:5270,h:()=>`<div><div class="v-seat"><div class="v-beam"></div>${['Mum','Ben','Sam','Leah','Josh'].map((n,k)=>`<div class="who pop${k===2?' on':''}" style="animation-delay:${k*.12}s">${k===2?'<i style="animation:pop .5s 3.2s both"></i>':'<i></i>'}${n}</div>`).join('')}</div><div class="v-badge">🔥 Sam is in the hot seat</div></div>`},
+ {t:'The host writes six questions about anything: the news, a hobby, or something personal. Each one asks for five answers.',d:6375,h:()=>`<div><div class="paper pop" style="margin:0 auto 18px;width:max-content">❄ SNOW HITS BRITAIN</div><div class="tvq v-type">${typed('Name 5 words beginning with SNOW',1.1)}</div><div class="v-chips"><span style="animation-delay:3s">Question 1 of 6</span></div></div>`},
+ {t:'In private, Sam gives five answers, from the most obvious to the least obvious.',d:6630,h:()=>`<div class="v-phone pop"><div class="v-lock">🔒 Only Sam sees this</div><div class="mini" style="width:100%">${ANS.map((a,k)=>`<div class="fade" style="animation-delay:${.7+k*.75}s"><b>${k+1}</b>${a}<small>${k===0?'obvious':k===4?'sneaky':''}</small></div>`).join('')}</div></div>`},
+ {t:'Everyone else plays on their phone, with just one guess for each question.',d:5780,h:()=>`<div class="v-phones">${[['Mum','Snowman'],['Ben','Snowdrop'],['Leah','Snow White']].map(([n,g],k)=>`<div class="phone pop" style="animation-delay:${k*.35}s">${n}<i class="dots" style="font-style:normal;animation-delay:${.5+k*.35}s,${.5+k*.35}s">•••</i><span style="animation-delay:${2.4+k*.7}s">${g}</span></div>`).join('')}</div>`},
+ {t:'Then comes the big reveal. The answers flip over one at a time, from 1 to 5.',d:6970,h:()=>`<div class="v-board">${ANS.map((a,k)=>`<div class="v-card${k===0||k===4?' hit':''}" style="animation-delay:${.6+k*1.15}s"><div class="back">${k+1}</div><div class="front"><b>${k+1}</b>${a}<small>${k===0?'Mum':k===4?'Ben':''}</small></div></div>`).join('')}</div>`},
+ {t:'Match their number 1 for 1 point, up to 5 points for their number 5. Close guesses get half points.',d:7140,h:()=>`<div><div class="v-ladder">${[1,2,3,4,5].map(n=>`<div style="height:${n*20}%;animation-delay:${.2+n*.25}s">${n}<small>${n===1?'obvious':n===5?'sneaky':''}</small></div>`).join('')}</div><div class="v-chips"><span class="g" style="animation-delay:2.2s">Mum +1</span><span class="g" style="animation-delay:2.8s">Ben +5</span><span style="animation-delay:3.6s">“Snow” ≈ half points</span><span style="animation-delay:4.4s">Leah 0</span></div></div>`},
+ {t:'You also see what the computer guessed, so you can find out if you beat the machine.',d:5950,h:()=>`<div><div class="v-bot">🤖</div><div class="mini" style="margin:8px auto 0">${['Snowman','Snowball','Snowflake','Snow White','Snowstorm'].map((a,k)=>`<div class="fade" style="animation-delay:${.6+k*.4}s"><b>${k+1}</b>${a}<small>${k<3?'✓ matches Sam':''}</small></div>`).join('')}</div></div>`},
+ {t:'After six questions, the most points wins the week!',d:5525,h:()=>`<div style="position:relative;width:100%;height:100%;display:grid;place-items:center">${Array.from({length:26},(_,k)=>`<i class="v-conf" style="left:${(k*37)%100}%;background:${['#ffd93b','#ff5a4c','#8ea0ff','#fff'][k%4]};animation-duration:${2.2+(k%5)*.4}s;animation-delay:${1.6+(k%7)*.15}s"></i>`).join('')}<div><div class="tvq pop" style="color:var(--gold);animation-delay:1.4s">★ Ben wins! ★</div><div class="v-pod">${[['Mum',14,2,70],['Ben',19,1,100],['Leah',9,3,50]].map(([n,p,r,h],k)=>`<div><span class="fade" style="animation-delay:${.4+k*.3}s">${n} · ${p}</span><i style="height:${h}px;animation-delay:${.1+k*.25}s">${r}</i></div>`).join('')}</div></div></div>`},
+ {t:'That’s it! Create a game, send the link, and see who really knows them.',d:4420,h:()=>`<div><div class="v-title" style="font-size:clamp(26px,4.6vw,46px)">Your turn!</div><div class="v-sub">Set six questions · pick the hot seat · share the link</div><div class="v-cta">Create a new game</div></div>`}
 ];
 function explainer(){
   const tv=$('#tv'), stage=$('#tvs'), cap=$('#tvcap'), bar=$('#tvbar'), big=$('#tvplay'), pp=$('#tvpp'), vb=$('#tvvoice');
   if(!tv) return;
-  bar.innerHTML=SCENES.map((_,k)=>`<button type="button" data-k="${k}" aria-label="Jump to part ${k+1}"><b></b></button>`).join('');
+  bar.innerHTML=`<div class="track"><b id="tvfill"></b></div>`+SCENES.map((_,k)=>`<button type="button" data-k="${k}" aria-label="Jump to part ${k+1}" style="left:${(100*SCENES.slice(0,k).reduce((a,x)=>a+x.d,0)/SCENES.reduce((a,x)=>a+x.d,0)).toFixed(2)}%;width:${(100*SCENES[k].d/SCENES.reduce((a,x)=>a+x.d,0)).toFixed(2)}%"></button>`).join('');
   let i=-1, gen=0, playing=false, started=false, t0=0, left=0, timer=null, raf=null, speech=null, voice=ls.get('fng-voice')!=='0';
   const setVoice=()=>{ if(vb){ vb.textContent=voice?'Voice on':'Voice off'; vb.setAttribute('aria-pressed',voice); } }; setVoice();
   stage.innerHTML=`<div class="lay" style="animation:none">${SCENES[0].h()}</div>`;
-  const fill=()=>{ const segs=bar.querySelectorAll('b'); segs.forEach((b,k)=>{ b.style.width=k<i?'100%':k>i?'0':Math.min(100,100*(1-Math.max(0,left-(playing?Date.now()-t0:0))/SCENES[i].d))+'%'; }); if(playing) raf=requestAnimationFrame(fill); };
+  const TOT=SCENES.reduce((a,x)=>a+x.d,0);
+  const fill=()=>{ const f=$('#tvfill'); if(f){ const before=SCENES.slice(0,Math.max(0,Math.min(i,SCENES.length))).reduce((a,x)=>a+x.d,0); const cur=i>=0&&i<SCENES.length?Math.min(SCENES[i].d,SCENES[i].d-Math.max(0,left-(playing?Date.now()-t0:0))):0; f.style.width=(i>=SCENES.length?100:100*(before+cur)/TOT)+'%'; } if(playing) raf=requestAnimationFrame(fill); };
   const setPP=()=>{ pp.textContent=playing?'❚❚':'▶'; pp.setAttribute('aria-label',playing?'Pause':'Play'); tv.classList.toggle('paused',started&&!playing); };
   const advance=g=>{ if(g!==gen) return; if(i<SCENES.length-1) show(i+1); else end(); };
-  const arm=()=>{ clearTimeout(timer); const g=gen; t0=Date.now(); timer=setTimeout(async()=>{ if(speech){ await Promise.race([speech,new Promise(r=>setTimeout(r,7000))]); await new Promise(r=>setTimeout(r,500)); } if(playing&&g===gen) advance(g); },left); };
+  const arm=()=>{ clearTimeout(timer); const g=gen; t0=Date.now(); timer=setTimeout(async()=>{ if(speech){ await Promise.race([speech,new Promise(r=>setTimeout(r,7000))]); await new Promise(r=>setTimeout(r,200)); } if(playing&&g===gen) advance(g); },left); };
   const show=k=>{ gen++; i=k; started=true;
-    stage.querySelectorAll('.lay').forEach(o=>{ if(o.classList.contains('out')) o.remove(); else { o.classList.add('out'); setTimeout(()=>o.remove(),600); } });
+    stage.querySelectorAll('.lay').forEach(o=>{ if(o.classList.contains('out')) o.remove(); else { o.classList.add('out'); setTimeout(()=>o.remove(),400); } });
     if(!stage.querySelector('.lay')) stage.innerHTML='';
     const L=document.createElement('div'); L.className='lay'; L.innerHTML=SCENES[k].h(); stage.appendChild(L);
     cap.classList.remove('swap'); void cap.offsetWidth; cap.textContent=SCENES[k].t; cap.classList.add('swap'); left=SCENES[k].d;
-    speech=null; if(tts&&voice){ try{ tts.stop?.(); }catch(e){} speech=tts.speak(SCENES[k].t,{rate:1.05}).catch(()=>{}); }
+    speech=null; if(tts&&voice){ try{ tts.stop?.(); }catch(e){} speech=tts.speak(SCENES[k].t,{rate:1.12}).catch(()=>{}); }
     playing=true; setPP(); arm(); cancelAnimationFrame(raf); fill(); };
   const pause=()=>{ if(!playing) return; playing=false; clearTimeout(timer); left=Math.max(0,left-(Date.now()-t0)); stage.querySelectorAll('*').forEach(e=>e.style.animationPlayState='paused'); try{ tts&&tts.pause?tts.pause():tts&&tts.stop&&tts.stop(); }catch(e){} setPP(); fill(); };
   const resume=()=>{ if(playing||!started) return; playing=true; stage.querySelectorAll('*').forEach(e=>e.style.animationPlayState=''); try{ tts&&tts.resume&&tts.resume(); }catch(e){} setPP(); arm(); fill(); };
@@ -659,8 +723,22 @@ async function createGame(opt={}){
 }
 
 /* ---------- host setup ---------- */
+
+/* ---------- host notifications ---------- */
+function toast(t){ let box=$('#toasts'); if(!box){ box=document.createElement('div'); box.id='toasts'; box.setAttribute('aria-live','polite'); document.body.appendChild(box); }
+  const d=document.createElement('div'); d.className='toast'; d.innerHTML=`<i>🔔</i><span>${esc(t)}</span>`; box.appendChild(d); setTimeout(()=>d.classList.add('out'),6000); setTimeout(()=>d.remove(),6600);
+  tone(880,.15); tone(1320,.25,.12);
+  try{ if(document.hidden&&'Notification' in window&&Notification.permission==='granted') new Notification('The Friday Night Game',{body:t}); }catch(e){} }
+function hostNotifier(code){
+  let known=null, subjDone=null;
+  watchPlayers(code,ps=>{ ps=ps.filter(p=>!p.manual);
+    if(known) ps.forEach(p=>{ const k=known.get(p.id); if(p.done&&!(k&&k.done)) toast(`${p.name||'Someone'} has sent in their answers (${fmtPts(totalOf(p))} points)`); else if(!k) toast(`${p.name||'Someone'} has started playing`); });
+    known=new Map(ps.map(p=>[p.id,{done:!!p.done}])); });
+  return g=>{ const qs=qlist(g), full=g.amode!=='ai'&&qs.length>0&&qs.every(q=>q.q.trim()&&q.a.every(x=>String(x).trim()));
+    if(subjDone===false&&full) toast(`${g.subject||'The contestant'} has sent in their five answers for every question!`); subjDone=full; };
+}
 function viewHost(code,key){
-  let G=null, drawn=false, allowed=false; const ref=db.doc('games/'+code);
+  let G=null, drawn=false, allowed=false, notify=null; const ref=db.doc('games/'+code);
   const sv=saver(ref,t=>{const s=$('#hstat'); if(s) s.textContent=t;},()=>G?(G.rev=(G.rev||0)+1):undefined);
   app.innerHTML=shell('<p class="lede">Loading game '+esc(code)+'…</p>');
   watchGame(code,(g,why)=>{
@@ -669,6 +747,7 @@ function viewHost(code,key){
     if(!allowed){ if(!hostOK(g,code,key)){ G=g; return hostGate(code,g,()=>{ allowed=true; ls.set('fng-host','1'); draw(); }); } allowed=true; if(g.hostKey) ls.set('fng-hk-'+code,g.hostKey); ls.set('fng-host','1'); }
     if(G&&(g.rev||0)<(G.rev||0)) return; // an older copy arriving after our own newer change: ignore it
     const before=G; G=g;
+    if(!notify) notify=hostNotifier(code); notify(g);
     if(!drawn||(sv.idle()&&(before.n!==g.n||before.status!==g.status))){ draw(); return; }
     if(sv.idle()) syncInputs();
   });
@@ -681,7 +760,7 @@ function viewHost(code,key){
     const nq=qs.filter(q=>q.q.trim()).length, na=qs.filter(q=>q.a.every(x=>x.trim())).length, who=esc(G.subject||'the contestant'), aiAns=G.amode==='ai';
     const playMsg=G.mode==='live'?`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. We’re playing LIVE together, so join now and wait for the first question: ${linkFor('play',code)} (game code ${code})`:`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. Tap to play whenever you like: ${linkFor('play',code)} (game code ${code})`;
     app.innerHTML=shell(`
-      <div class="hosthead"><div><div class="small">Players’ game code</div><div class="bigcode">${esc(code)}</div>${G.hostKey?`<div class="small" style="margin-top:6px">Your host code: <strong style="color:var(--gold);letter-spacing:.06em">${esc(code)}-${esc(G.hostKey)}</strong> (keep this one to yourself)</div>`:''}</div><div><h2>${esc(G.title||'This week’s game')}</h2><p class="small" style="margin:4px 0 0">Contestant: ${esc(G.subject||'not set yet')} · host: ${esc(G.host||'Dad')}</p></div><span class="pill${open?'':' off'}">${open?'Live':G.status==='closed'?'Finished':'Setting up'}</span></div>
+      <div class="hosthead"><div><div class="small">Players’ game code</div><div class="bigcode">${esc(code)}</div>${G.hostKey?`<div class="small" style="margin-top:6px">Your host code: <strong style="color:var(--gold);letter-spacing:.06em">${esc(code)}-${esc(G.hostKey)}</strong> (keep this one to yourself)</div>`:''}${'Notification' in window&&Notification.permission!=='granted'&&Notification.permission!=='denied'?`<button class="iconbtn bell" type="button" id="bell">🔔 Pop up when answers come in</button>`:''}</div><div><h2>${esc(G.title||'This week’s game')}</h2><p class="small" style="margin:4px 0 0">Contestant: ${esc(G.subject||'not set yet')} · host: ${esc(G.host||'Dad')}</p></div><span class="pill${open?'':' off'}">${open?'Live':G.status==='closed'?'Finished':'Setting up'}</span></div>
       <p class="status" id="hstat"></p>
       <div class="panel thisweek${String(G.subject||'').trim()?'':' ask'}" style="margin-top:16px">
           <label for="f-subject" class="askq">${String(G.subject||'').trim()?'In the hot seat this week':'Who’s in the hot seat this week?'}</label>
@@ -695,12 +774,13 @@ function viewHost(code,key){
           <div class="aiflow">
             <div class="aistep"><span class="aino">1</span><div style="flex:1;min-width:0"><p class="aih">What should they be about?</p>
               <div class="topics">${['This week’s news','Christmas','Football','Films & TV','Food','Music','Holidays','Our family'].map(t=>`<button type="button" data-topic="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
-              <label for="news" class="sr">Your own topics</label><textarea id="news" rows="2" placeholder="Or type your own, one per line, e.g. Grandma’s 80th birthday">${esc(ls.get('fng-news')||'')}</textarea>
-              <p class="small" style="margin:6px 0 0">Leave it all blank and the AI picks topical ones for you.</p></div></div>
+              <label for="news" class="topicbox"><span class="tbhead"><i>✎</i><span>Or type anything you like<small>A headline, a person, a hobby, a family in-joke… one per line</small></span></span>
+                <textarea id="news" rows="3" placeholder="Grandma’s 80th birthday&#10;Sam’s new job at the bakery&#10;England v Australia rugby">${esc(ls.get('fng-news')||'')}</textarea></label>
+              <p class="small" style="margin:8px 0 0">Leave it all blank and the AI picks topical ones for you.</p></div></div>
             <div class="aistep"><span class="aino">2</span><div style="flex:1;min-width:0"><button class="btn gold aigo" id="ai" type="button"><span>✦</span> Get question ideas</button>
               <p class="status" id="aistat" aria-live="polite"></p></div></div>
           </div>
-          <div id="ideabar" class="ideabar" hidden><p class="aih" style="margin:0">Tap <b>+ Add</b> to put an idea in your next empty question</p><button class="iconbtn" type="button" id="fillall">Fill all empty questions</button></div>
+          <div id="ideabar" class="ideabar" hidden><p class="aih" style="margin:0" id="ideahint">Tap <b>+ Add</b> to put an idea in your next empty question</p><button class="iconbtn" type="button" id="fillall">Fill all empty questions</button></div>
           <div class="ideas" id="ideas"></div></details>`:''}
       ${qs.map((q,i)=>`<div class="qcard${q.q.trim()?' done':''}" style="--d:${i*.06}s"><div class="qtop"><span class="qnum">${i+1}</span><div class="qttl"><span>Question ${i+1} <em>of ${qs.length}</em></span><span class="qstate">${q.q.trim()?'✓ Ready':'To write'}</span></div><button class="qdel" type="button" data-del="${i}" aria-label="Remove question ${i+1}" title="Remove this question">✕</button></div>
         <div class="qedit"><div><label for="q${i}" class="sr">Question ${i+1}</label><div class="qscreen"><textarea id="q${i}" data-f="q.${i}.q" rows="2" maxlength="200" placeholder="Name 5 things you’d find in a Christmas stocking">${esc(q.q)}</textarea></div>
@@ -746,6 +826,7 @@ function viewHost(code,key){
       b.onclick=()=>{ const t=$('#news'); let L=newsLines(); const on=L.includes(b.dataset.topic); L=on?L.filter(x=>x!==b.dataset.topic):L.concat(b.dataset.topic); t.value=L.join('\n'); ls.set('fng-news',t.value); b.setAttribute('aria-pressed',on?'false':'true'); }; });
     app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{ const t=$('#q'+b.dataset.start); t.value=b.dataset.t; t.dispatchEvent(new Event('input',{bubbles:true})); t.focus(); t.setSelectionRange(t.value.length,t.value.length); });
     app.querySelectorAll('.qcard textarea[data-f]').forEach(t=>t.addEventListener('input',()=>{ const c=t.closest('.qcard'), on=!!t.value.trim(); c.classList.toggle('done',on); c.querySelector('.qstate').textContent=on?'✓ Ready':'To write'; }));
+    $('#bell')&&($('#bell').onclick=async()=>{ try{ const r=await Notification.requestPermission(); const b=$('#bell'); if(b) b.textContent=r==='granted'?'🔔 Pop-ups are on':'Pop-ups are off (you’ll still see alerts on this page)'; }catch(e){} });
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const qs=qlist(G); if(qs.length<=1) return; qs.splice(+b.dataset.del,1); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); });
     const add=$('#addq'); if(add) add.onclick=()=>{ const qs=qlist(G); qs.push(emptyQ()); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); };
     app.querySelectorAll('[data-vid]').forEach(inp=>inp.onchange=async()=>{
@@ -784,12 +865,13 @@ function viewHost(code,key){
     const un=$('#unopen'); if(un) un.onclick=()=>{ G.status='setup'; sv.patch({status:'setup'}); draw(); };
     const useIdea=(k,where)=>{ const qs=qlist(G); let i=where==='next'?qs.findIndex(q=>!q.q.trim()):+where; if(i<0) i=0;
       qs[i]=Object.assign(qs[i],{q:ideaList[k].q,ai:null}); G.qs=qsObj(qs); ideaList[k].used=true; return i; };
-    const flash=i=>{ const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); const c=t.closest('.qcard'); if(c){ c.style.boxShadow='0 0 0 6px var(--gold)'; setTimeout(()=>c.style.boxShadow='',2200); } } };
+    const flash=i=>{ const c=$('#q'+i)?.closest('.qcard'); if(c){ c.style.boxShadow='0 0 0 6px var(--gold)'; setTimeout(()=>c.style.boxShadow='',2200); } };
+    const keepPlace=fn=>{ const y=window.scrollY; fn(); window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); };
     const renderIdeas=()=>{ const box=$('#ideas'); if(!box) return; const qs=qlist(G), free=qs.some(q=>!q.q.trim()), left=ideaList.filter(x=>!x.used).length;
       const bar=$('#ideabar'); if(bar){ bar.hidden=!left; const fa=$('#fillall'); if(fa) fa.hidden=!free; }
       box.innerHTML=ideaList.map((x,k)=>x.used?'':`<div class="idea" style="--d:${(k*.05).toFixed(2)}s"><strong>${esc(x.q)}</strong>${x.hook?`<span class="hook">${esc(x.hook)}</span>`:''}<div class="acts"><select data-where="${k}" aria-label="Where to put this question">${free?'<option value="next">Next empty question</option>':''}${qs.map((q,i)=>`<option value="${i}">${q.q.trim()?'Replace':'Put in'} question ${i+1}</option>`).join('')}</select><button class="btn gold" type="button" data-use="${k}">+ Add</button></div></div>`).join('');
       box.querySelectorAll('[data-use]').forEach(u=>u.onclick=()=>{ const k=+u.dataset.use, i=useIdea(k,box.querySelector(`[data-where="${k}"]`).value);
-        sv.replace(G); draw(); const st=$('#aistat'); if(st) st.textContent=`✓ Added as question ${i+1}.`; flash(i); }); };
+        sv.replace(G); keepPlace(draw); const st=$('#aistat'); if(st) st.textContent=''; const h=$('#ideahint'); if(h) h.innerHTML=`✓ Added as question ${i+1}. Tap <b>+ Add</b> on another to keep going.`; flash(i); }); };
     renderIdeas();
     $('#ai')&&($('#ai').onclick=async()=>{
       if(!sample) return; const st=$('#aistat'), b=$('#ai'), box=$('#ideas'); b.disabled=true; b.lastChild.textContent=' Thinking…'; st.textContent='Writing 8 ideas for you…';
@@ -799,7 +881,7 @@ function viewHost(code,key){
       b.disabled=false; b.lastChild.textContent=ideaList.some(x=>!x.used)?' Get different ideas':' Get question ideas';
     });
     $('#fillall')&&($('#fillall').onclick=()=>{ let n=0, first=-1; ideaList.forEach((x,k)=>{ if(x.used||!qlist(G).some(q=>!q.q.trim())) return; const i=useIdea(k,'next'); n++; if(first<0) first=i; });
-      if(!n) return; sv.replace(G); draw(); const st=$('#aistat'); if(st) st.textContent=`✓ Added ${plural(n,'question')}.`; flash(first);
+      if(!n) return; sv.replace(G); keepPlace(draw); const st=$('#aistat'); if(st) st.textContent=`✓ Added ${plural(n,'question')}.`; flash(first);
     });
   }
 }
@@ -1047,10 +1129,17 @@ function viewShow(code,key){
 
 /* ---------- router & boot ---------- */
 const views={host:viewHost,play:viewPlay,answers:viewAnswers,results:viewResults,show:viewShow};
+function curRoute(){ const h=location.hash.slice(1); if(h||!window.__base) return h;
+  const rel=decodeURIComponent(location.pathname.slice(window.__base.length)).replace(/\/+$/,'');
+  let m=rel.match(/^([A-Za-z0-9]{3,8})$/); if(m) return 'play-'+m[1];
+  m=rel.match(/^(host|play|answers|results|show)\/([A-Za-z0-9-]{3,17})$/); return m?m[1]+'-'+m[2]:''; }
+let lastRoute='', lastRouteT=0;
 function route(){
+  const rk=curRoute(); if(rk===lastRoute&&Date.now()-lastRouteT<400) return; lastRoute=rk; lastRouteT=Date.now();
   clearSubs(); window.scrollTo(0,0);
   if(!db) return msg('Not connected yet','<p>This site isn’t connected to its database yet. Add the Supabase settings in Netlify and redeploy.</p>');
-  const h=location.hash.slice(1), m=h.match(/^(host|play|answers|results|show)-([A-Za-z0-9]{3,8})(?:-([A-Za-z0-9]{3,8}))?$/);
+  const h=curRoute(); if(window.__base){ try{ history.replaceState(null,'',prettyPath(h)); }catch(e){} }
+  const m=h.match(/^(host|play|answers|results|show)-([A-Za-z0-9]{3,8})(?:-([A-Za-z0-9]{3,8}))?$/);
   if(m) return views[m[1]](m[2].toUpperCase(),(m[3]||'').toUpperCase());
   viewHome();
 }
@@ -1062,7 +1151,7 @@ async function boot(){
   try{ const me=user&&await user.me(); myName=(me&&me.name)||''; }catch(e){}
   try{ canWrite=user&&user.can?await user.can('data.write'):null; }catch(e){}
   try{ isEditor=!!(user&&await user.canEdit()); }catch(e){}
-  window.addEventListener('hashchange',route); route();
+  window.addEventListener('hashchange',route); window.addEventListener('popstate',route); route();
 }
 boot();
 }

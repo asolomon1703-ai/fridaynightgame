@@ -4,7 +4,8 @@
 (function(){
   const C = window.FNG_CONFIG || null;
   const ready = C ? Promise.resolve({ url: C.supabaseUrl || '', key: C.supabaseKey || '', ai: !!(C.supabaseUrl && C.supabaseKey) }) : fetch('/api/config').then(r => r.json()).catch(() => ({}));
-  window.__baseUrl = location.origin + location.pathname.replace(/index\.html$/, '');
+  window.__base = (C && C.base) || null;
+  window.__baseUrl = location.origin + (window.__base || location.pathname.replace(/index\.html$/, ''));
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let uid = lsGet('fng-id'); if (!uid) { uid = 'p' + Math.random().toString(36).slice(2, 12); lsSet('fng-id', uid); }
