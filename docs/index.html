@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Friday Night Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family game show on a Friday night, loud but tidy
+   IDEA the Family Fortunes answer board: five numbered slots that flip over one by one
+   PICTURE the board itself, large, mid-reveal; it is the game on every screen
+   COLOUR studio cobalt ground, deep board blue, white lettering, lemon numbers, red for a hit
+   TYPE Bungee for the marquee and answers, Barlow Semi Condensed for everything else
+   LAYOUT laptop: title and join beside the board; phone: title, board, controls stacked */
+:root{color-scheme:dark;--bg:#1532c9;--bg2:#0f26a3;--board:#07186f;--slot:#0a1f8f;--edge:#3d5cff;--ink:#ffffff;--soft:#c9d3ff;--gold:#ffd93b;--hit:#ff3d2e;--ok:#3ee08f;--panel:#0d23a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);background-image:radial-gradient(ellipse 80% 50% at 50% -10%,#3150ff 0%,transparent 70%);background-attachment:fixed;color:var(--ink);font:17px/1.5 "Barlow Semi Condensed",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);background:var(--bg2);border-bottom:2px solid var(--edge)}
+.brand{font:20px/1 Bungee,Impact,sans-serif;color:var(--gold);text-decoration:none;letter-spacing:.01em}
+.iconbtn{background:none;border:2px solid var(--edge);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font:600 15px "Barlow Semi Condensed",sans-serif;cursor:pointer}
+h1,h2,h3{margin:0 0 .4em;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.logo{font:clamp(44px,8vw,84px)/.95 Bungee,Impact,sans-serif;color:var(--gold);text-shadow:0 4px 0 #0a1a7a}
+h2{font:clamp(24px,3vw,32px)/1.05 Bungee,Impact,sans-serif}
+h3{font-size:20px;font-weight:800}
+.lede{font-size:19px;color:var(--soft);max-width:34em}
+.small{font-size:14px;color:var(--soft)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel{background:var(--panel);border:2px solid var(--edge);border-radius:18px;padding:clamp(16px,2.5vw,28px)}
+.board{list-style:none;margin:0;padding:12px;background:var(--board);border:4px solid var(--edge);border-radius:20px;box-shadow:inset 0 0 0 4px #051259,0 10px 0 #061258;display:grid;gap:9px;counter-reset:s}
+.slot{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:60px;padding:6px 14px 6px 8px;border-radius:12px;background:linear-gradient(#0e28a8,var(--slot));border:2px solid #2443e0;position:relative;perspective:600px}
+.slot .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:22px/1 Bungee,Impact,sans-serif}
+.slot .a{font:clamp(17px,2.4vw,24px)/1.15 Bungee,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.slot .p{font:700 17px "Barlow Semi Condensed",sans-serif;white-space:nowrap;color:var(--gold)}
+.slot:not(.open) .a::before{content:"";display:block;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#2a49e8 0 14px,transparent 14px 22px);opacity:.7}
+.slot.open .a{animation:flip .55s ease-out}
+.slot.hit{background:linear-gradient(#ff5a4c,var(--hit));border-color:#ffb3ab}
+.slot.hit .p{color:#fff}
+.slot.rolling{animation:pulse .18s ease-in-out infinite alternate}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{from{box-shadow:0 0 0 0 var(--gold)}to{box-shadow:0 0 0 4px var(--gold)}}
+@media (prefers-reduced-motion:reduce){.slot.open .a,.slot.rolling{animation:none}}
+.qcard{font:clamp(22px,3.2vw,34px)/1.1 Bungee,Impact,sans-serif;margin:0 0 14px;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;font:800 18px "Barlow Semi Condensed",sans-serif;cursor:pointer;text-decoration:none;background:#2b4bf0;color:#fff}
+.btn.gold{background:var(--gold);color:#0a1a7a;box-shadow:0 4px 0 #b8931a}
+.btn.red{background:var(--hit);color:#fff;box-shadow:0 4px 0 #a3241a}
+.btn.ghost{background:transparent;border:2px solid var(--edge)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-weight:700;margin:0 0 6px}
+input,textarea,select{width:100%;font:600 17px "Barlow Semi Condensed",sans-serif;color:#fff;background:#0a1d8c;border:2px solid #3858f5;border-radius:12px;padding:12px 14px;min-height:48px;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#8ea0ff;opacity:1}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,59,.25)}
+input:disabled{opacity:.55}
+select option{background:#0a1d8c;color:#fff}
+textarea{min-height:110px;resize:vertical;line-height:1.4}
+.aibox{background:linear-gradient(160deg,#1a3be0,#0b1f96);border:2px solid var(--edge);border-radius:16px;padding:16px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.topics button{border:2px solid #4b6bff;background:transparent;color:#fff;border-radius:99px;padding:6px 14px;font:700 15px "Barlow Semi Condensed",sans-serif;cursor:pointer;min-height:38px}
+.topics button:hover{border-color:var(--gold);color:var(--gold)}
+.join input{flex:1 1 160px;text-transform:uppercase;font:24px Bungee,Impact,sans-serif;letter-spacing:.12em}
+.steps{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.list{display:grid;gap:8px;margin-top:14px}
+.list a{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;background:var(--board);text-decoration:none;color:#fff;font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--gold);color:#0a1a7a;font-weight:800;font-size:14px;white-space:nowrap}
+.pill.off{background:#8ea0ff}
+.qedit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.ans5{display:grid;gap:6px}
+.ans5 .row{flex-wrap:nowrap}
+.ans5 b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:16px Bungee,sans-serif}
+.share{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.bigcode{font:clamp(40px,7vw,64px)/1 Bungee,Impact,sans-serif;color:var(--gold);letter-spacing:.08em}
+.links{display:grid;gap:8px}
+.link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link code{flex:1 1 200px;background:var(--board);padding:8px 10px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.ideas{display:grid;gap:8px;margin-top:12px}
+.idea{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0a1d8c;border:2px solid #2f4ff0;padding:12px 14px;border-radius:14px;transition:border-color .15s}
+.idea:hover{border-color:var(--gold)}
+.idea strong{font-size:18px}
+.guesses{display:grid;gap:8px;max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:8px;background:var(--board);border:1px solid var(--edge);font-weight:700}
+.chip.hit{background:var(--hit);border-color:#ffb3ab}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+video{width:100%;border-radius:14px;background:#000;border:3px solid var(--edge);max-height:60vh}
+.score{font:clamp(48px,9vw,96px)/1 Bungee,Impact,sans-serif;color:var(--gold)}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--board);border-radius:12px;padding:10px 14px;font-weight:800;font-size:19px}
+.lb li:first-child{background:var(--gold);color:#0a1a7a}
+.lb .t{font:22px Bungee,sans-serif;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid #2a45d8;text-align:left;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+td select{min-height:34px;padding:2px 6px;font-size:14px;width:auto}
+.note{background:#0a1a7a;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px}
+.status{font-size:14px;color:var(--soft);min-height:1.4em}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pcard{background:var(--board);border:2px solid var(--edge);border-radius:12px;padding:10px 12px}
+.pcard.got{border-color:var(--gold)}
+.pcard h3{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+
+.tv{position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#2443e0,var(--board) 70%);border:4px solid var(--edge);border-radius:20px;overflow:hidden;box-shadow:0 10px 0 #061258}
+.tv .scene{position:relative;flex:1;min-height:clamp(250px,32vw,330px);display:grid;place-items:center;padding:14px 18px;text-align:center;cursor:pointer}
+.tv .scene.in{animation:scenein .45s ease-out both}
+@keyframes scenein{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.tv .cap{min-height:52px;display:grid;place-items:center;padding:6px 16px;background:#071a80;font-weight:700;font-size:clamp(14px,1.9vw,18px);line-height:1.25;text-wrap:balance}
+.tv .ctl{position:relative;z-index:3;height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px;background:#051259}
+.tv .pp{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--gold);color:#0a1a7a;font:800 14px "Barlow Semi Condensed",sans-serif;cursor:pointer;display:grid;place-items:center}
+.tv .vo{flex:none;border:1px solid var(--edge);background:transparent;color:#fff;border-radius:8px;padding:4px 10px;font:700 14px "Barlow Semi Condensed",sans-serif;cursor:pointer;min-height:34px}
+.tv .bar{flex:1;display:flex;gap:3px;height:100%;align-items:center}
+.tv .bar button{flex:1;height:22px;border:0;padding:0;background:none;cursor:pointer;display:flex;align-items:center}
+.tv .bar button::before{content:"";display:none}
+.tv .bar button b{display:block;height:5px;width:0;background:var(--gold);border-radius:3px;box-shadow:-200px 0 0 200px transparent}
+.tv .bar button{background:linear-gradient(#2a49e8,#2a49e8) center/100% 5px no-repeat;border-radius:3px}
+.tv .bar button:hover{background-size:100% 8px}
+.tv .big{position:absolute;inset:0 0 44px;display:grid;place-items:center;background:rgba(5,18,89,.55);border:0;color:#fff;cursor:pointer;font:inherit;z-index:2}
+.tv .big[hidden]{display:none}
+.tv .big span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:30px Bungee,sans-serif;box-shadow:0 5px 0 #b8931a;transition:transform .15s}
+.tv .big:hover span{transform:scale(1.08)}
+.tv .big em{position:absolute;bottom:68px;font-style:normal;font-weight:800;font-size:18px}
+.tv.paused .scene::after{content:"Paused · tap to carry on";position:absolute;top:12px;right:12px;background:#051259;padding:4px 10px;border-radius:8px;font-weight:700;font-size:14px}
+.pop{animation:pop .5s both}
+.fade{animation:fadein .6s both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fam{display:flex;gap:clamp(8px,2vw,18px);justify-content:center;align-items:flex-end}
+.who{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:clamp(12px,1.6vw,15px)}
+.who i{display:block;width:clamp(34px,6vw,56px);height:clamp(34px,6vw,56px);border-radius:50%;background:#8ea0ff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
+.who.on i{background:var(--gold);box-shadow:0 0 0 6px rgba(255,217,59,.35),inset 0 -8px 0 rgba(0,0,0,.15)}
+.mini{display:grid;gap:4px;width:min(92%,420px)}
+.mini div{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;background:var(--slot);border:2px solid #2443e0;border-radius:8px;padding:3px 10px;font:clamp(12px,1.6vw,15px) Bungee,sans-serif;text-align:left}
+.mini div b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#0a1a7a;font-size:13px}
+.mini div.hit{background:var(--hit);border-color:#ffb3ab}
+.mini div small{white-space:nowrap;font:700 13px "Barlow Semi Condensed",sans-serif;color:var(--gold)}
+.mini div.hit small{color:#fff}
+.phones{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.phone{width:clamp(84px,13vw,120px);padding:10px 8px;border-radius:14px;background:#fff;color:#0a1a7a;border:3px solid #0a1a7a;font-weight:800;font-size:clamp(12px,1.6vw,15px)}
+.phone span{display:block;margin-top:6px;padding:5px;border-radius:6px;background:#e6ebff;font-size:clamp(12px,1.5vw,14px)}
+.tvq{font:clamp(16px,2.6vw,26px)/1.1 Bungee,sans-serif;margin-bottom:10px}
+.paper{background:#fff;color:#111;padding:10px 16px;border-radius:6px;transform:rotate(-2deg);font:800 clamp(14px,2.2vw,22px)/1.1 Georgia,serif;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+
+.hosthead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.hosthead h2{margin:0}
+.checklist{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checklist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:12px 14px}
+.checklist li>b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2b4bf0;font:18px Bungee,sans-serif}
+.checklist li.done>b{background:var(--ok);color:#06331c}
+.checklist li.now{border-color:var(--gold)}
+.checklist strong{display:block;font-size:22px}
+.checklist span{color:#e6ebff;font-size:18px;line-height:1.35}
+.checklist .row{justify-content:flex-end}
+details.panel{margin-top:16px}
+details.panel>summary{cursor:pointer;font:20px Bungee,sans-serif;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.panel>summary::after{content:"+";font-size:26px;color:var(--gold)}
+details.panel[open]>summary::after{content:"–"}
+details.panel>summary::-webkit-details-marker{display:none}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.choice label{display:block;margin:0;cursor:pointer;background:var(--board);border:2px solid var(--edge);border-radius:12px;padding:12px 14px;font-weight:600;color:var(--soft)}
+.choice label strong{display:block;color:#fff;font-size:18px}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice label:has(input:checked){border-color:var(--gold);background:#132ca8;box-shadow:inset 0 0 0 1px var(--gold)}
+.choice label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.choice label:has(input:disabled){opacity:.5;cursor:default}
+@media (max-width:600px){.hosthead{grid-template-columns:minmax(0,1fr)}.checklist li{grid-template-columns:40px minmax(0,1fr)}.checklist li .row{grid-column:1/-1;justify-content:flex-start}.choice{grid-template-columns:minmax(0,1fr)}}
+
+.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2c4dff 0%,#071674 70%);text-align:center;padding:24px;animation:introOut .5s ease-in 2.1s forwards}
+.intro .k{font:clamp(22px,4vw,34px) Bungee,sans-serif;color:var(--soft);animation:pop .5s both}
+.intro .big{font:clamp(64px,16vw,160px)/1 Bungee,sans-serif;color:var(--gold);text-shadow:0 6px 0 #0a1a7a;animation:zoomIn .7s cubic-bezier(.2,1.6,.4,1) .15s both}
+.intro .qt{font:clamp(20px,3.4vw,34px)/1.15 Bungee,sans-serif;max-width:900px;margin:18px auto 0;animation:fadein .6s .9s both}
+.intro::before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 20deg,rgba(255,255,255,.08) 20deg 30deg,transparent 30deg 60deg,rgba(255,255,255,.06) 60deg 70deg,transparent 70deg 360deg);animation:spin 6s linear infinite}
+@keyframes zoomIn{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.slot.rolling{box-shadow:0 0 0 4px var(--gold),0 0 40px 8px rgba(255,217,59,.55)}
+.slot.hit{animation:hitflash .6s ease-out}
+@keyframes hitflash{0%{transform:scale(1)}30%{transform:scale(1.05);filter:brightness(1.6)}100%{transform:none;filter:none}}
+.confetti{position:fixed;pointer-events:none;z-index:60;width:9px;height:14px;border-radius:2px;animation:fall 1.4s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.quip{min-height:1.6em;margin:12px 0 0;font:clamp(17px,2.2vw,22px)/1.25 Bungee,sans-serif;color:var(--gold);text-align:center}
+.quip.say{animation:fadein .5s both}
+@media (prefers-reduced-motion:reduce){.intro,.intro *{animation:none!important}.intro{display:none}.confetti{display:none}}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:14px}
+.tile{display:block;text-align:left;text-decoration:none;color:#fff;background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;min-height:44px}
+.tile strong{display:block;font:17px Bungee,sans-serif;color:var(--gold);margin-bottom:2px}
+.tile span{color:var(--soft);font-size:15px;line-height:1.3}
+.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
+.timer{font:clamp(48px,10vw,96px)/1 Bungee,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--hit)}
+.lobby{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lobby span{background:var(--board);border:2px solid var(--edge);border-radius:99px;padding:6px 14px;font-weight:800}
+.lobby span.in{border-color:var(--ok)}
+
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.action{background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:16px}
+.action h3{font:20px Bungee,sans-serif;margin:0 0 2px}
+.action .small{margin:0 0 12px}
+.action .join label{font:20px Bungee,sans-serif;margin-bottom:10px}
+.action .join input{font-size:20px}
+.howband{background:#0f27a8;border-top:2px solid var(--edge)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.role{background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:18px}
+.role b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#0a1a7a;font:20px Bungee,sans-serif;margin-bottom:10px}
+.role h3{font:20px Bungee,sans-serif;color:var(--gold);margin:0 0 6px}
+.role p{margin:0;color:#e6ebff}
+@media (max-width:860px){.roles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.actions{grid-template-columns:minmax(0,1fr)}}
+
+.thisweek .askq{font:20px Bungee,sans-serif;margin-bottom:10px}
+.thisweek.ask{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,59,.2)}
+.thisweek.ask .askq{color:var(--gold);font-size:clamp(22px,3vw,28px)}
+.bigbtn{min-height:60px;font-size:22px;padding:0 28px}
+.checklist .btn{min-height:54px;font-size:19px}
+.startbox{border-color:var(--gold)}
+.startbox .status:empty{display:none}
+.tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+.startbox.live{background:linear-gradient(160deg,#16a35c33,var(--panel))}
+@media (max-width:860px){.hero-grid,.stage,.qedit{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.two,.share{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:42px minmax(0,1fr) auto;min-height:54px}.slot .n{width:36px;height:36px;font-size:18px}table{font-size:13px}}
+</style>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">The Friday Night Game</a><button class="iconbtn" id="mute" type="button">Sound on</button></header>
+<main id="app"><section class="band"><div class="wrap"><p class="lede">Setting up the studio…</p></div></section></main>
+<script>
+{
+const ART_URL = window.__baseUrl || "https://claude.ai/artifact/5EvgW5ec2PpYL2351Jsige";
+const VIDEOS = false; // reveal videos are switched off for now; set to true to bring them back
+const blobUrl = id => (window.__blobBase || "/_blob/") + encodeURIComponent(id);
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let db=null, user=null, sample=null, assets=null, downloads=null, tts=null, uid=null, myName='', canWrite=null, isEditor=false;
+const subs=[]; const clearSubs=()=>{while(subs.length){try{subs.pop()()}catch(e){}}};
+const rkey = () => Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+const hostOK = (G,code,key) => !G.hostKey || G.hostId===uid || (key&&key===G.hostKey) || ls.get('fng-hk-'+code)===G.hostKey;
+function hostGate(code,G,go){
+  app.innerHTML=shell(`<h2>Host only</h2><p class="lede">This page is for the host of game ${esc(code)}. Enter the host code to carry on.</p>
+    <form id="hk" class="join" style="max-width:520px"><label for="hkey">Host code</label><div class="row"><input id="hkey" maxlength="9" autocomplete="off" placeholder="${esc(code)}-XXXX"><button class="btn gold">Continue</button></div><p class="status" id="hkst"></p></form>
+    <p class="small">Players just need the game code ${esc(code)}. <a href="#play-${esc(code)}">Play the game instead</a></p>`);
+  $('#hk').onsubmit=e=>{ e.preventDefault(); const v=$('#hkey').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); const k=v.startsWith(code)?v.slice(code.length):v; if(k===G.hostKey){ ls.set('fng-hk-'+code,k); go(); } else $('#hkst').textContent='That’s not the host code for this game.'; };
+}
+const shareRow = (text, subject, main='WhatsApp') => `<div class="row"><a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${main}</a><a class="btn ghost" href="mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}">Email</a><button class="btn ghost" type="button" data-copy="${esc(text)}">Copy</button>${navigator.share&&window.__baseUrl?`<button class="btn ghost" type="button" data-share="${esc(text)}">More…</button>`:''}</div>`;
+const thaw = x => x==null ? x : JSON.parse(JSON.stringify(x)); // stored data arrives read-only; work on a copy
+const emptyQ = () => ({q:'', a:['','','','',''], v:null});
+const qlist = G => Array.from({length:G.n||0}, (_,i) => Object.assign(emptyQ(), (G.qs||{})[i]||{}));
+const qsObj = arr => Object.fromEntries(arr.map((q,i)=>[String(i), q]));
+const linkFor = (view, code) => (ART_URL || '') + '#' + view + '-' + code;
+const plural = (n,w) => n + ' ' + w + (n===1?'':'s');
+
+/* ---------- sound ---------- */
+let muted = ls.get('fng-mute')==='1', ac=null;
+const muteBtn=$('#mute'); const setMute=()=>{muteBtn.textContent=muted?'Sound off':'Sound on'}; setMute();
+muteBtn.onclick=()=>{muted=!muted;ls.set('fng-mute',muted?'1':'0');setMute()};
+function actx(){ if(muted) return null; if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}} if(ac.state==='suspended') ac.resume().catch(()=>{}); return ac; }
+function tone(f,dur,delay=0,type='sine',vol=.25){const a=actx(); if(!a) return; const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+delay; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.05);}
+function drumroll(ms){const a=actx(); if(!a) return; const len=Math.floor(a.sampleRate*.06), buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(len/5)); const T=ms/1000; let t=0; while(t<T){const s=a.createBufferSource(), g=a.createGain(); s.buffer=buf; g.gain.value=.15+.45*(t/T); s.connect(g).connect(a.destination); s.start(a.currentTime+t); t+=.085-.05*(t/T);} }
+const ding=()=>{tone(784,.15);tone(1175,.5,.13)};
+const thud=()=>{tone(196,.35,0,'triangle',.3)};
+const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.35,i*.12,'triangle',.22))};
+
+/* ---------- matching ---------- */
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
+const stem = w => w.length<4 ? w : /ies$/.test(w) ? w.slice(0,-3)+'y' : /(ses|xes|zes|ches|shes)$/.test(w) ? w.slice(0,-2) : /[^s]s$/.test(w) ? w.slice(0,-1) : w;
+function lev(a,b){const m=a.length,n=b.length; if(!m||!n) return m||n; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c;} return p[n];}
+function same(g,a){
+  const x=norm(g).split(' ').map(stem).join(' '), y=norm(a).split(' ').map(stem).join(' ');
+  if(!x||!y) return false; if(x===y) return true;
+  const L=Math.max(x.length,y.length), d=lev(x,y);
+  if((L>=6&&d<=1)||(L>=10&&d<=2)) return true;
+  const tx=x.split(' '), ty=y.split(' '), [sh,lo]=tx.length<=ty.length?[tx,ty]:[ty,tx];
+  return sh.join('').length>=4 && sh.length<lo.length && sh.every(w=>lo.some(v=>v===w||(w.length>=5&&lev(v,w)<=1)));
+}
+function localMatch(gs,as){
+  const used=new Set(), key=x=>norm(x).split(' ').map(stem).join(' ');
+  const m=gs.map(g=>{ if(!norm(g)) return 0; const r=as.findIndex((a,i)=>!used.has(i+1)&&key(a)===key(g))+1; if(r) used.add(r); return r; });
+  return m.map((r,j)=>{ if(r||!norm(gs[j])) return r; for(let k=1;k<=as.length;k++){ if(!used.has(k)&&same(gs[j],as[k-1])){used.add(k);return k;} } return 0; });
+}
+async function aiMatch(gs,as){
+  if(!sample) return null;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),10000);
+  const prompt=`A player in a family guessing game is trying to guess someone's five ranked answers.\nThe answers:\n${as.map((a,i)=>`${i+1}. ${a}`).join('\n')}\nThe player's guesses:\n${gs.map((g,i)=>`${String.fromCharCode(65+i)}) ${g||'(blank)'}`).join('\n')}\nJudge each guess like a fair quiz host:\n- FULL: it is the same thing as one of the answers, even with spelling mistakes, different wording, plurals, a nickname, a surname for a full name or an abbreviation.\n- HALF: it gets part of one answer right but not all of it (for example "Snow" for "Snowman", "Manchester" for "Manchester United", or the right person's first name only when that's ambiguous).\n- NONE: it is a different thing, or blank.\nNever use an answer number twice. Reply with JSON only: {"m":[the answer number per guess, 0 for none],"half":[true if that guess only gets half credit, else false]}`;
+  try{ const r=await sample.json(prompt,{modelTier:'default',signal:ctl.signal}); clearTimeout(t); return Array.isArray(r?.m)?{m:r.m.map(Number),half:Array.isArray(r.half)?r.half.map(Boolean):[]}:null; }catch(e){ clearTimeout(t); return null; }
+}
+async function scoreGuesses(gs,as){
+  const m=localMatch(gs,as);
+  if(m.some((r,i)=>!r&&norm(gs[i]))){
+    const ai=await aiMatch(gs,as);
+    if(ai){ const used=new Set(m.filter(Boolean)); m.forEach((r,i)=>{const v=ai.m[i]; if(!r&&norm(gs[i])&&Number.isInteger(v)&&v>=1&&v<=5&&!used.has(v)){m[i]=v;used.add(v);}}); }
+  }
+  return m;
+}
+const sum = a => a.reduce((s,x)=>s+(+x||0),0);
+const ptsOf = R => R ? R.m.reduce((s,r,j)=>s+(r?r*((R.f||[])[j]||1):0),0) : 0;
+const fmtPts = n => (Math.round(n*2)/2).toString().replace('.5','½');
+const totalOf = P => sum(Object.values(P.rounds||{}).map(ptsOf)) + (P.manual?(+P.total||0):0);
+
+/* ---------- shared bits ---------- */
+function board(ans,open,tags={}){
+  return `<ol class="board">${[0,1,2,3,4].map(i=>`<li class="slot${open[i]?' open':''}${tags[i+1]?' hit':''}" id="slot${i+1}"><b class="n">${i+1}</b><span class="a">${open[i]?esc(ans[i]):''}</span><span class="p">${open[i]?esc(tags[i+1]||plural(i+1,'pt')):''}</span></li>`).join('')}</ol>`;
+}
+function intro(label,big,qtext){
+  return new Promise(res=>{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return res();
+    const d=document.createElement('div'); d.className='intro'; d.innerHTML=`<div style="position:relative"><div class="k">${esc(label)}</div><div class="big">${esc(big)}</div>${qtext?`<div class="qt">${esc(qtext)}</div>`:''}</div>`;
+    document.body.appendChild(d); drumroll(900); setTimeout(()=>tone(523,.5,0,'triangle',.2),950);
+    const done=()=>{ d.remove(); res(); }; d.onclick=done; setTimeout(done,2650); });
+}
+function confetti(el){
+  const r=el.getBoundingClientRect(), cols=['#ffd93b','#ff3d2e','#3ee08f','#ffffff','#5b7bff'];
+  for(let i=0;i<36;i++){ const c=document.createElement('i'); c.className='confetti'; c.style.left=(r.left+r.width*Math.random())+'px'; c.style.top=(r.top+r.height/2)+'px'; c.style.background=cols[i%5];
+    c.style.setProperty('--dx',(Math.random()*260-130)+'px'); c.style.setProperty('--dy',(-60-Math.random()*200)+'px'); c.style.setProperty('--r',(Math.random()*720-360)+'deg'); document.body.appendChild(c); setTimeout(()=>c.remove(),1500); }
+}
+const QUIPS=['The one everybody said!','Still a popular pick…','Now it’s getting interesting','Ooh, only the brave said this one','The one NOBODY saw coming!'];
+const quipFor=(q,r)=>(Array.isArray(q.quips)&&q.quips[r-1])||QUIPS[r-1];
+async function aiQuips(list){
+  const prompt=`You are the cheeky, warm host of a family TV game show called The Friday Night Game, revealing a contestant's five ranked answers one by one (1 = most obvious, 5 = least obvious). For each question below, write five very short, punchy, family-friendly lines (max 9 words each) to say as each answer flips over, building suspense towards number 5. Don't repeat the answer word for word.\n\n${list.map((x,i)=>`${i+1}. ${x.q}\n   Answers: ${x.a.map((a,r)=>`${r+1}) ${a}`).join(', ')}`).join('\n')}\n\nReply with JSON only: {"quips":[[five lines for question 1],[five lines for question 2], ...]}`;
+  const r=await sample.json(prompt,{modelTier:'default'}); const arr=Array.isArray(r)?r:r?.quips;
+  return list.map((_,i)=>Array.isArray(arr?.[i])?arr[i].slice(0,5).map(x=>String(x).slice(0,80)):null);
+}
+function revealSlot(r,text,tag){
+  return new Promise(res=>{
+    const el=document.getElementById('slot'+r); if(!el) return res();
+    el.classList.add('rolling'); drumroll(1500);
+    const tagP=Promise.resolve(typeof tag==='function'?tag():tag);
+    Promise.all([tagP,new Promise(w=>setTimeout(w,1500))]).then(([tag])=>{ el.classList.remove('rolling'); el.classList.add('open'); if(tag) el.classList.add('hit');
+      el.querySelector('.a').textContent=text; el.querySelector('.p').textContent=tag||plural(r,'pt');
+      if(tag){ ding(); confetti(el); } else thud(); res(); });
+  });
+}
+const shell = (inner) => `<section class="band"><div class="wrap">${inner}</div></section>`;
+const msg = (title,body='') => { app.innerHTML=shell(`<h2>${esc(title)}</h2>${body}<p><a class="btn ghost" href="#home">Back to the start</a></p>`); };
+function watchGame(code,cb){
+  let settled=false; const t=setTimeout(()=>{ if(!settled) cb(undefined,'slow'); },10000);
+  subs.push(db.doc('games/'+code).onSnapshot(s=>{ if(!s.exists&&s.metadata.fromCache) return; settled=true; clearTimeout(t); cb(s.exists?thaw(s.data()):null); }, e=>{ settled=true; clearTimeout(t); cb(null,'err'); }));
+}
+function watchPlayers(code,cb){ subs.push(db.collection('games/'+code+'/players').onSnapshot(s=>cb(s.docs.map(d=>Object.assign({id:d.id},thaw(d.data())))), ()=>{})); }
+function copyBtns(root){ root.querySelectorAll('[data-copy]').forEach(b=>{ const label=b.textContent; b.onclick=async()=>{ let ok=true; try{await navigator.clipboard.writeText(b.dataset.copy);}catch(e){ ok=false; } b.textContent=ok?'Copied! Now paste it into WhatsApp':'Copy didn’t work on this device'; if(!ok){ const st=b.closest('li,div')?.querySelector('.status'); if(st) st.textContent=b.dataset.copy; } setTimeout(()=>b.textContent=label,2500); }; }); }
+function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) merge(a[k],b[k]); else a[k]=b[k]; } return a; }
+function saver(ref,onStatus,bump){
+  bump=bump||(()=>undefined);
+  let pend=null, full=null, busy=false, timer=null; const st={last:0};
+  async function flush(){ if(busy||(!pend&&!full)) return; busy=true; const f=full, p=pend; full=null; pend=null; onStatus('Saving…');
+    try{ if(f) await ref.set(f); else await ref.update(p); onStatus('All changes saved'); }catch(e){ onStatus(e&&e.code==='invalid_argument'?'You don\'t have permission to change this game.':'Couldn\'t save. Check your connection.'); }
+    busy=false; if(pend||full) flush(); }
+  return { st, patch(p){ st.last=Date.now(); const r=bump(); pend=merge(pend||{},JSON.parse(JSON.stringify(p))); if(r!==undefined) pend.rev=r; clearTimeout(timer); timer=setTimeout(flush,700); },
+    replace(d){ st.last=Date.now(); const r=bump(); if(r!==undefined) d.rev=r; pend=null; full=JSON.parse(JSON.stringify(d)); clearTimeout(timer); timer=setTimeout(flush,0); },
+    idle(){ return !busy&&!pend&&!full&&Date.now()-st.last>2500; } };
+}
+
+/* ---------- AI questions ---------- */
+async function aiIdeas(news,n){
+  const prompt=`You write questions for "The Friday Night Game", a family game played in the UK. Each week the host asks one person (family, a friend or a colleague) questions about anything: the news, something personal to that person, or any theme the host chooses. Every question must ask for exactly five answers that a person could rank from most obvious to least obvious. Good examples: "Name 5 words beginning with LIV" (after a Liverpool story), "Name 5 Liverpool defenders", "Name 5 things you take on a skiing holiday". Keep questions short, fun and family-friendly, answerable from general knowledge without looking anything up, and mix sport, entertainment, word play and everyday life. Stay away from deaths, disasters, crime and divisive politics.\n\nThe host's headlines, topics or theme for this week (base the questions on these):\n${news.trim()||'(none given: use seasonal, sport and pop-culture topics a UK family would know about this time of year)'}\n\nReply with JSON only: an array of ${n} objects like {"q":"Name 5 ...","hook":"the news story it comes from, in a few words"}.`;
+  const r=await sample.json(prompt,{modelTier:'default'});
+  return (Array.isArray(r)?r:(r?.questions||[])).filter(x=>x&&typeof x.q==='string').map(x=>({q:x.q.slice(0,200),hook:String(x.hook||'').slice(0,80)}));
+}
+
+async function aiAnswers(list){
+  const prompt=`You are playing a family guessing game. For each question, give the five answers an ordinary person in the UK would most likely say, ranked from the most obvious (1) to the least obvious (5). Keep each answer short, one to four words, with no explanations.\n\nQuestions:\n${list.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nReply with JSON only: {"answers":[[five strings for question 1],[five strings for question 2], ...]} in the same order as the questions.`;
+  const r=await sample.json(prompt,{modelTier:'default'}); const arr=Array.isArray(r)?r:r?.answers;
+  return list.map((_,i)=>Array.isArray(arr?.[i])?arr[i].map(x=>String(x).trim().slice(0,60)).concat(['','','','','']).slice(0,5):null);
+}
+function computerList(q,playerGuess){
+  if(!Array.isArray(q.ai)||!q.ai.some(Boolean)) return '';
+  return `<div class="panel" style="margin-top:16px"><h3>What the computer said</h3><ol class="steps">${q.ai.map(a=>{
+    const r=q.a.findIndex(x=>same(x,a)||norm(x)===norm(a))+1, mine=playerGuess&&(same(playerGuess,a)||norm(playerGuess)===norm(a));
+    return `<li><strong>${esc(a)}</strong>${r?` <span class="pill">their number ${r}</span>`:''}${mine?' <span class="pill off">your answer</span>':''}</li>`;}).join('')}</ol>
+    <p class="small">${(()=>{const n=q.ai.filter(a=>q.a.some(x=>same(x,a)||norm(x)===norm(a))).length;return n?`The computer got ${n} of the 5.`:'The computer didn’t get any of them.'})()}</p></div>`;
+}
+/* ---------- printable PDFs ---------- */
+let pdfLib=null;
+function loadPDF(){ if(pdfLib) return pdfLib; pdfLib=new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; t.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(); t.onerror=()=>{pdfLib=null;rej();}; document.head.appendChild(t); }); return pdfLib; }
+const plain=x=>String(x??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'');
+async function printPDF(code,mode,st){
+  st.textContent='Making your PDF…';
+  try{
+    const [jsPDF,gs,ps]=await Promise.all([loadPDF(),db.doc('games/'+code).get(),db.collection('games/'+code+'/players').get()]);
+    const G=thaw(gs.data()), qs=qlist(G), players=ps.docs.map(d=>thaw(d.data())).sort((a,b)=>totalOf(b)-totalOf(a));
+    if(mode!=='questions'&&sample){ const need=qs.map((q,i)=>i).filter(i=>qs[i].q.trim()&&!(Array.isArray(qs[i].ai)&&qs[i].ai.some(Boolean))); if(need.length){ st.textContent='Getting the computer’s answers for the sheet…'; try{ const res=await aiAnswers(need.map(i=>qs[i].q)); const patch={qs:{}}; need.forEach((i,k)=>{ if(res[k]){ qs[i].ai=res[k]; patch.qs[i]={ai:res[k]}; } }); try{ await db.doc('games/'+code).update(patch); }catch(e){} }catch(e){} st.textContent='Making your PDF…'; } }
+    const doc=new jsPDF({unit:'mm',format:'a4'}), W=210, M=18; let y=M;
+    const need=h=>{ if(y+h>297-M){ doc.addPage(); y=M; } };
+    const txt=(t,size=11,bold=false,indent=0,gap=1.5)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); const lines=doc.splitTextToSize(plain(t),W-2*M-indent); const h=lines.length*size*0.42+gap; need(h); doc.text(lines,M+indent,y+size*0.35); y+=h; };
+    const rule=()=>{ need(4); doc.setDrawColor(180); doc.line(M,y+1,W-M,y+1); y+=5; };
+    txt('The Friday Night Game',22,true,0,2); txt(`${G.title||code}  ·  Contestant: ${G.subject||'-'}  ·  Code ${code}`,11,false,0,4);
+    if(mode==='questions'){
+      txt(`${G.subject||'Contestant'}: give five answers to each question, most obvious first.`,11,false,0,5);
+      qs.forEach((q,i)=>{ need(60); txt(`${i+1}. ${q.q}`,14,true,0,3); for(let r=1;r<=5;r++){ need(9); doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text(String(r),M+2,y+5); doc.setDrawColor(160); doc.line(M+9,y+6,W-M,y+6); y+=9; } y+=5; });
+    } else {
+      txt(`Scores so far (${plural(players.length,'player')})`,14,true,0,2);
+      if(!players.length) txt('Nobody has played online yet.',11);
+      players.forEach((p,i)=>txt(`${i+1}.  ${p.name}  -  ${String(totalOf(p))} points${p.done||p.manual?'':'  (still playing)'}`,11));
+      y+=3; rule();
+      qs.forEach((q,i)=>{
+        need(50); txt(`${i+1}. ${q.q}`,14,true,0,3);
+        txt(`${G.subject||'Contestant'}'s answers:  ${q.a.map((a,r)=>`${r+1}. ${a}`).join('   ')}`,11,false,0,2);
+        if(Array.isArray(q.ai)&&q.ai.some(Boolean)) txt(`The computer said:  ${q.ai.map((a,r)=>`${r+1}. ${a}`).join('   ')}`,11,false,0,2);
+        const rows=players.filter(p=>!p.manual).map(p=>{ const R=(p.rounds||{})[i]; return R?`${p.name}: ${R.g.filter(Boolean).join(', ')||'(blank)'}  -  ${ptsOf(R)?`matched number ${R.m.find(Boolean)}${(R.f||[]).includes(0.5)?' (half)':''}, ${ptsOf(R)} points`:'0 points'}`:`${p.name}: not answered yet`; });
+        if(rows.length){ txt('Players:',11,true,0,1); rows.forEach(r=>txt(r,11,false,4,1)); }
+        y+=2; rule();
+      });
+    }
+    const name=`friday-night-game-${code}-${mode==='questions'?'questions':'answers-and-scores'}.pdf`;
+    if(!downloads){ st.textContent='Downloads aren’t available in this view. Open the page on a computer to save the PDF.'; return; }
+    await downloads.save({filename:name,data:doc.output('blob')});
+    st.textContent='PDF ready. Open it and print.';
+  }catch(e){ st.textContent=e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app can’t save files. Open the page in a browser to print.':'Couldn’t make the PDF. Check your connection and try again.'; }
+}
+/* ---------- how-to-play video ---------- */
+const SCENES=[
+ {t:'Every week, Dad picks one of the family to be the contestant.',d:6000,h:()=>`<div class="fam">${['Mum','Ben','Sam','Leah','Josh'].map((n,i)=>`<div class="who${i===2?' on':''} pop" style="animation-delay:${i*.15}s"><i></i>${n}</div>`).join('')}</div><div class="tvq fade" style="animation-delay:1.4s;margin-top:14px">This week: Sam</div>`},
+ {t:'He asks six questions: about the news, a hot topic, or anything he likes. Each one asks for five answers.',d:6500,h:()=>`<div class="paper pop">SNOW HITS BRITAIN</div><div class="tvq fade" style="animation-delay:1.6s;margin-top:16px">Name 5 words beginning with SNOW</div>`},
+ {t:'Sam gives five answers, the most obvious first and the least obvious last.',d:7000,h:()=>`<div><div class="tvq">Sam’s answers</div><div class="mini">${['Snowman','Snowball','Snowflake','Snowboard','Snowdrop'].map((a,i)=>`<div class="fade" style="animation-delay:${.4+i*.8}s"><b>${i+1}</b>${a}<small>${i===0?'most obvious':i===4?'least obvious':''}</small></div>`).join('')}</div></div>`},
+ {t:'Everyone else opens the game on their phone and gets one guess per question.',d:6500,h:()=>`<div class="phones">${[['Mum','Snowman'],['Ben','Snowdrop'],['Leah','Snow White']].map(([n,g],i)=>`<div class="phone pop" style="animation-delay:${i*.5}s">${n}<span>${g}</span></div>`).join('')}</div>`},
+ {t:'Then the big reveal. Dad flips the answers over, one at a time, from 1 to 5.',d:8000,h:()=>`<div class="mini">${['Snowman','Snowball','Snowflake','Snowboard','Snowdrop'].map((a,i)=>`<div class="${i===0||i===4?'hit ':''}pop" style="animation-delay:${.3+i*1.2}s"><b>${i+1}</b>${a}<small>${i===0?'Mum +1':i===4?'Ben +5':''}</small></div>`).join('')}</div>`},
+ {t:'Match their number 1 and you get 1 point. Match their number 5 and you get 5. Not on the board? No points.',d:8000,h:()=>`<div class="fam">${[['Mum','+1'],['Ben','+5'],['Leah','0']].map(([n,p],i)=>`<div class="who pop" style="animation-delay:${i*.6}s"><div class="tvq" style="margin:0;color:var(--gold)">${p}</div>${n}</div>`).join('')}</div>`},
+ {t:'You also get to see what the computer would have said.',d:6000,h:()=>`<div><div class="tvq">The computer said</div><div class="mini">${['Snowman','Snowball','Snowflake','Snow White','Snowstorm'].map((a,i)=>`<div class="fade" style="animation-delay:${.3+i*.4}s"><b>${i+1}</b>${a}<small>${i<3?'✓ Sam too':''}</small></div>`).join('')}</div></div>`},
+ {t:'After six questions, whoever has the most points wins the week!',d:6500,h:()=>`<div><div class="tvq pop" style="color:var(--gold);font-size:clamp(22px,4vw,40px)">★ Ben wins! ★</div><div class="mini">${[['Ben',19],['Mum',14],['Leah',9]].map(([n,p],i)=>`<div class="fade" style="animation-delay:${.6+i*.4}s"><b>${i+1}</b>${n}<small>${p} pts</small></div>`).join('')}</div></div>`}
+];
+function explainer(){
+  const tv=$('#tv'), stage=$('#tvs'), cap=$('#tvcap'), bar=$('#tvbar'), big=$('#tvplay'), pp=$('#tvpp'), vb=$('#tvvoice');
+  if(!tv) return;
+  bar.innerHTML=SCENES.map((_,k)=>`<button type="button" data-k="${k}" aria-label="Jump to part ${k+1}"><b></b></button>`).join('');
+  let i=-1, gen=0, playing=false, started=false, t0=0, left=0, timer=null, raf=null, speech=null, voice=ls.get('fng-voice')!=='0';
+  const setVoice=()=>{ if(vb){ vb.textContent=voice?'Voice on':'Voice off'; vb.setAttribute('aria-pressed',voice); } }; setVoice();
+  stage.innerHTML=SCENES[4].h().replace(/animation-delay:[^;"]*/g,'animation-delay:0s');
+  const fill=()=>{ const segs=bar.querySelectorAll('b'); segs.forEach((b,k)=>{ b.style.width=k<i?'100%':k>i?'0':Math.min(100,100*(1-Math.max(0,left-(playing?Date.now()-t0:0))/SCENES[i].d))+'%'; }); if(playing) raf=requestAnimationFrame(fill); };
+  const setPP=()=>{ pp.textContent=playing?'❚❚':'▶'; pp.setAttribute('aria-label',playing?'Pause':'Play'); tv.classList.toggle('paused',started&&!playing); };
+  const advance=g=>{ if(g!==gen) return; if(i<SCENES.length-1) show(i+1); else end(); };
+  const arm=()=>{ clearTimeout(timer); const g=gen; t0=Date.now(); timer=setTimeout(async()=>{ if(speech){ await Promise.race([speech,new Promise(r=>setTimeout(r,6000))]); } if(playing) advance(g); },left); };
+  const show=k=>{ gen++; i=k; started=true; stage.classList.remove('in'); void stage.offsetWidth;
+    stage.innerHTML=SCENES[k].h(); stage.classList.add('in'); cap.textContent=SCENES[k].t; left=SCENES[k].d;
+    speech=null; if(tts&&voice){ try{ tts.stop?.(); }catch(e){} speech=tts.speak(SCENES[k].t,{rate:1.05}).catch(()=>{}); }
+    playing=true; setPP(); arm(); cancelAnimationFrame(raf); fill(); };
+  const pause=()=>{ if(!playing) return; playing=false; clearTimeout(timer); left=Math.max(0,left-(Date.now()-t0)); stage.querySelectorAll('*').forEach(e=>e.style.animationPlayState='paused'); try{ tts&&tts.pause?tts.pause():tts&&tts.stop&&tts.stop(); }catch(e){} setPP(); fill(); };
+  const resume=()=>{ if(playing||!started) return; playing=true; stage.querySelectorAll('*').forEach(e=>e.style.animationPlayState=''); try{ tts&&tts.resume&&tts.resume(); }catch(e){} setPP(); arm(); fill(); };
+  const end=()=>{ playing=false; started=false; clearTimeout(timer); i=SCENES.length; fill(); setPP(); big.hidden=false; big.querySelector('em').textContent='Watch again'; big.querySelector('span').textContent='↺'; };
+  big.onclick=()=>{ actx(); big.hidden=true; show(0); };
+  pp.onclick=e=>{ e.stopPropagation(); if(!started){ big.click(); return; } playing?pause():resume(); };
+  stage.onclick=()=>{ if(started) (playing?pause():resume()); };
+  bar.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); big.hidden=true; show(+b.dataset.k); });
+  if(vb) vb.onclick=e=>{ e.stopPropagation(); voice=!voice; ls.set('fng-voice',voice?'1':'0'); setVoice(); if(!voice){ try{ tts&&tts.stop&&tts.stop(); }catch(x){} speech=null; } else if(playing&&tts){ speech=tts.speak(SCENES[i].t,{rate:1.05}).catch(()=>{}); } };
+  const onKey=e=>{ if(!started||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; if(e.code==='Space'&&tv.matches(':hover,:focus-within')){ e.preventDefault(); playing?pause():resume(); } };
+  document.addEventListener('keydown',onKey);
+  subs.push(()=>{ gen++; clearTimeout(timer); cancelAnimationFrame(raf); playing=false; document.removeEventListener('keydown',onKey); try{ tts&&tts.stop&&tts.stop(); }catch(e){} });
+}
+/* ---------- home ---------- */
+function viewHome(){
+  app.innerHTML=`<section class="band"><div class="wrap hero-grid">
+    <div><h1 class="logo">The Friday<br>Night Game</h1>
+      <p class="qcard" style="margin:6px 0 10px;color:#fff">How well do you <em style="font-style:normal;color:var(--gold)">really</em> know them?</p>
+      <p class="lede">Each week someone is in the hot seat: a family member, a friend or a colleague. The questions can be about anything: the news, something personal to them, or whatever you like. They give five answers to each question, from the most obvious to the least obvious. Everyone else gets one guess per question. Anyone can guess their number 1, and that’s worth 1 point. Their number 5 is worth 5 points, and only the people who truly know them will get it.</p>
+      <div class="actions">
+        <div class="action"><h3>Host a game</h3><p class="small">Set the questions and invite the family.</p><button id="newg" class="btn gold" type="button">Create a new game</button></div>
+        <div class="action"><form id="join" class="join"><label for="code">Got a game code?</label><div class="row"><input id="code" maxlength="10" autocomplete="off" placeholder="ABCD"><button class="btn gold">Play</button></div></form></div>
+      </div>
+      <p class="small" style="margin-top:12px">New here? <a href="#play-DEMO">Try the demo game</a> or watch the video.</p></div>
+    <div><div class="tv" id="tv"><div class="scene" id="tvs"></div><div class="cap" id="tvcap">How to play, in under a minute</div>
+      <div class="ctl"><button class="pp" id="tvpp" type="button" aria-label="Play">▶</button><div class="bar" id="tvbar"></div>${tts?'<button class="vo" id="tvvoice" type="button">Voice on</button>':''}</div>
+      <button class="big" id="tvplay" type="button" aria-label="Play the how-to-play video"><span>▶</span><em>How to play</em></button></div></div>
+  </div></section>
+  <section class="band" id="setupband" hidden style="padding-top:0"><div class="wrap"><div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Set up your game</h2></div>
+      <form id="setup" hidden style="margin-top:18px">
+        <label for="s-subject">Who’s in the hot seat this week?</label><input id="s-subject" maxlength="30" placeholder="e.g. Sarah (leave blank if the computer is playing)">
+        <p style="margin:16px 0 0;font-weight:700">Who writes the questions?</p>
+        <div class="choice"><label><input type="radio" name="qmode" value="me" checked><strong>I’ll write them</strong>Type your own six questions</label><label><input type="radio" name="qmode" value="ai" ${sample?'':'disabled'}><strong>The computer</strong>AI writes them from the news or any topics you give it</label></div>
+        <div id="s-newsbox" hidden><label for="s-news">Headlines or topics, one per line (optional)</label><textarea id="s-news" placeholder="Arsenal top of the Premier League&#10;Christmas films&#10;Grandma’s 80th birthday">${esc(ls.get('fng-news')||'')}</textarea></div>
+        <p style="margin:16px 0 0;font-weight:700">Who gives the five answers?</p>
+        <div class="choice"><label><input type="radio" name="amode" value="person" checked><strong>The contestant</strong>You’ll get a link to send them</label><label><input type="radio" name="amode" value="ai" ${sample?'':'disabled'}><strong>The computer</strong>AI answers as the contestant</label></div>
+        <p style="margin:16px 0 0;font-weight:700">How will everyone play?</p>
+        <div class="choice"><label><input type="radio" name="pmode" value="solo" checked><strong>In their own time</strong>Everyone gets a link and plays whenever they like, no time limit</label><label><input type="radio" name="pmode" value="live"><strong>Live game night</strong>Everyone plays together in quick rounds, 1 minute per question</label></div>
+        <div class="row"><button class="btn gold" id="s-create">Create game</button><button class="btn ghost" type="button" id="s-cancel">Cancel</button></div>
+      </form></div></div></section>
+  <section style="padding:0 max(4vw,16px)"><div class="wrap"><p class="status" id="nstat" style="min-height:0;margin:0"></p><div id="mine" style="padding-bottom:20px"></div></div></section>
+  <section class="band howband"><div class="wrap">
+    <h2>How it works</h2>
+    <div class="roles">
+      <div class="role"><b>1</b><h3>The host</h3><p>Usually Dad. Sets six questions about anything: the news, something personal to the person in the hot seat, or whatever you like. Each asks for five things, like “Name 5 Liverpool defenders”. The AI can write them too.</p></div>
+      <div class="role"><b>2</b><h3>The subject</h3><p>Whoever’s in the hot seat: family, a friend or a colleague. Privately gives five answers to every question, in order, from 1 (most obvious) to 5 (least obvious). The computer can play this role instead.</p></div>
+      <div class="role"><b>3</b><h3>The players</h3><p>Everyone else. One guess per question, either in their own time or live together with a minute per question.</p></div>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="panel"><h3>Scoring</h3><p style="margin:0">Match their number 1 and you get 1 point, up to 5 points for their number 5. The less obvious the answer, the more it’s worth. Close but not quite gets half points. After six questions, most points wins the week.</p></div>
+      <div class="panel"><h3>Example</h3><p style="margin:0">“Name 5 Christmas films.” Sam said: 1 Home Alone, 2 Elf, 3 Love Actually, 4 The Grinch, 5 Miracle on 34th Street. Mum guessed <strong>Elf</strong>: 2 points. Ben guessed <strong>Miracle on 34th Street</strong>: 5 points. Ben really knows Sam.</p></div>
+    </div>
+  </div></section>`;
+  explainer();
+  $('#join').onsubmit=e=>{e.preventDefault(); const raw=$('#code').value.trim().toUpperCase(), c=raw.replace(/[^A-Z0-9]/g,''); if(c.length===8){ location.hash='host-'+c.slice(0,4)+'-'+c.slice(4); } else if(c) location.hash='play-'+c;};
+  $('#newg').onclick=()=>{ $('#setupband').hidden=false; $('#setup').hidden=false; $('#setupband').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>$('#s-subject').focus(),400); };
+  $('#s-cancel').onclick=()=>{ $('#setupband').hidden=true; window.scrollTo({top:0,behavior:'smooth'}); };
+  app.querySelectorAll('input[name=qmode]').forEach(r=>r.onchange=()=>{ $('#s-newsbox').hidden=app.querySelector('input[name=qmode]:checked').value!=='ai'; });
+  $('#setup').onsubmit=e=>{ e.preventDefault(); createGame({subject:$('#s-subject').value.trim(),qmode:app.querySelector('input[name=qmode]:checked').value,amode:app.querySelector('input[name=amode]:checked').value,pmode:app.querySelector('input[name=pmode]:checked').value,news:$('#s-news').value}); };
+  if(canWrite===false){ $('#newg').disabled=true; $('#setup').hidden=true; $('#nstat').textContent='Hosting needs edit access to this page. Ask whoever shared it to make you a Contributor or Editor.'; }
+  if(uid) db.collection('games').where('hostId','==',uid).get().then(s=>{
+    const gs=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,12);
+    if(gs.length) $('#mine').innerHTML=`<h3 style="margin-top:20px">Your games</h3><div class="list">${gs.map(g=>`<a href="#host-${esc(g.code)}${g.hostKey?'-'+esc(g.hostKey):''}"><span>${esc(g.title||g.code)} · ${esc(g.subject||'no contestant yet')}</span><span class="pill${g.status==='open'?'':' off'}">${esc(g.code)}</span></a>`).join('')}</div>`;
+  }).catch(()=>{});
+}
+async function createGame(opt={}){
+  const b=$('#s-create')||$('#newg'); b.disabled=true; const st=$('#nstat'); st.textContent='Creating your game…';
+  const L='ABCDEFGHJKLMNPQRSTUVWXYZ'; let code='';
+  for(let t=0;t<8;t++){ code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join(''); try{ const s=await db.doc('games/'+code).get(); if(!s.exists) break; }catch(e){} }
+  const d=new Date(); d.setDate(d.getDate()+((5-d.getDay()+7)%7)); const title=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const qs=Array.from({length:6},emptyQ);
+  const G={code,title,subject:opt.subject||'',host:'Dad',guesses:1,n:6,qs:qsObj(qs),status:'setup',hostId:uid,createdAt:Date.now(),amode:opt.amode||'person',mode:opt.pmode||'solo',secs:60,hostKey:rkey(),subjKey:rkey()};
+  if(opt.news) ls.set('fng-news',opt.news);
+  try{ await db.doc('games/'+code).set(G); }
+  catch(e){ b.disabled=false; st.textContent='Couldn\'t create a game. You may only have view access to this page.'; return; }
+  if(sample&&opt.qmode==='ai'){ st.textContent='The computer is writing six questions…';
+    try{ const ideas=await aiIdeas(opt.news||'',6); ideas.slice(0,6).forEach((x,i)=>{ qs[i].q=x.q; }); }catch(e){ st.textContent='The computer couldn’t write questions just now, so you can type them in.'; } }
+  if(sample&&opt.amode==='ai'&&qs.some(q=>q.q.trim())){ st.textContent='The computer is answering them…';
+    try{ const idx=qs.map((q,i)=>i).filter(i=>qs[i].q.trim()); const res=await aiAnswers(idx.map(i=>qs[i].q)); idx.forEach((i,k)=>{ if(res[k]){ qs[i].a=res[k].slice(); qs[i].ai=res[k].slice(); } }); if(!G.subject) G.subject='The Computer'; }catch(e){} }
+  if(opt.amode==='ai'&&!G.subject) G.subject='The Computer';
+  G.qs=qsObj(qs);
+  try{ await db.doc('games/'+code).set(G); }catch(e){}
+  ls.set('fng-hk-'+code,G.hostKey); location.hash='host-'+code;
+}
+
+/* ---------- host setup ---------- */
+function viewHost(code,key){
+  let G=null, drawn=false, allowed=false; const ref=db.doc('games/'+code);
+  const sv=saver(ref,t=>{const s=$('#hstat'); if(s) s.textContent=t;},()=>G?(G.rev=(G.rev||0)+1):undefined);
+  app.innerHTML=shell('<p class="lede">Loading game '+esc(code)+'…</p>');
+  watchGame(code,(g,why)=>{
+    if(g===undefined){ if(!drawn) msg('Still loading…','<p>The game is taking a while to load. Check your connection.</p>'); return; }
+    if(!g){ msg('No game called '+code); return; }
+    if(!allowed){ if(!hostOK(g,code,key)){ G=g; return hostGate(code,g,()=>{ allowed=true; ls.set('fng-host','1'); draw(); }); } allowed=true; if(g.hostKey) ls.set('fng-hk-'+code,g.hostKey); ls.set('fng-host','1'); }
+    if(G&&(g.rev||0)<(G.rev||0)) return; // an older copy arriving after our own newer change: ignore it
+    const before=G; G=g;
+    if(!drawn||(sv.idle()&&(before.n!==g.n||before.status!==g.status))){ draw(); return; }
+    if(sv.idle()) syncInputs();
+  });
+  function syncInputs(){ app.querySelectorAll('[data-f]').forEach(el=>{ if(el===document.activeElement) return; const v=getF(el.dataset.f); if(v!==undefined&&el.value!==String(v)) el.value=v; }); }
+  function getF(f){ const p=f.split('.'); if(p[0]==='q'){ const q=qlist(G)[+p[1]]; return p[2]==='q'?q.q:q.a[+p[3]]; } return G[f]; }
+  const nqOpen=qs=>qs.some(q=>!q.q.trim()); const dOpen={}; let ideaList=[];
+  function missing(){ return qlist(G).reduce((n,q)=>n+(q.q.trim()?0:1)+q.a.filter(a=>!a.trim()).length,0); }
+  function draw(){
+    drawn=true; const qs=qlist(G), open=G.status==='open';
+    const nq=qs.filter(q=>q.q.trim()).length, na=qs.filter(q=>q.a.every(x=>x.trim())).length, who=esc(G.subject||'the contestant'), aiAns=G.amode==='ai';
+    const playMsg=G.mode==='live'?`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. We’re playing LIVE together, so join now and wait for the first question: ${linkFor('play',code)} (game code ${code})`:`It’s Friday Night Game time! ${G.subject||'Someone'} is in the hot seat. Tap to play whenever you like: ${linkFor('play',code)} (game code ${code})`;
+    app.innerHTML=shell(`
+      <div class="hosthead"><div><div class="small">Players’ game code</div><div class="bigcode">${esc(code)}</div>${G.hostKey?`<div class="small" style="margin-top:6px">Your host code: <strong style="color:var(--gold);letter-spacing:.06em">${esc(code)}-${esc(G.hostKey)}</strong> (keep this one to yourself)</div>`:''}</div><div><h2>${esc(G.title||'This week’s game')}</h2><p class="small" style="margin:4px 0 0">Contestant: ${esc(G.subject||'not set yet')} · host: ${esc(G.host||'Dad')}</p></div><span class="pill${open?'':' off'}">${open?'Live':G.status==='closed'?'Finished':'Setting up'}</span></div>
+      <p class="status" id="hstat"></p>
+      <div class="panel thisweek${String(G.subject||'').trim()?'':' ask'}" style="margin-top:16px">
+          <label for="f-subject" class="askq">${String(G.subject||'').trim()?'In the hot seat this week':'Who’s in the hot seat this week?'}</label>
+          <div class="two"><div><input id="f-subject" data-f="subject" placeholder="Type their name, e.g. Sarah" value="${esc(G.subject)}" autocomplete="off"></div>
+          <div><input id="f-host" data-f="host" aria-label="Host name" placeholder="Host name" value="${esc(G.host||'Dad')}"><p class="small" style="margin:4px 0 0">Host name (shown to players)</p></div></div>
+          ${open?'':`<p class="askq" style="margin:16px 0 6px;font-size:18px">Who gives the five answers?</p><div class="choice" style="margin:0"><label><input type="radio" name="hamode" value="person" ${aiAns?'':'checked'}><strong>${G.subject&&G.subject!=='The Computer'?who:'A person'} answers</strong>We send them a private link</label><label><input type="radio" name="hamode" value="ai" ${aiAns?'checked':''} ${sample?'':'disabled'}><strong>The computer answers</strong>No link needed, ready straight away</label></div>`}
+          ${open?'':`<p class="askq" style="margin:16px 0 6px;font-size:18px">How will the family play?</p><div class="choice" style="margin:0"><label><input type="radio" name="hpmode" value="solo" ${G.mode!=='live'?'checked':''}><strong>In their own time</strong>Everyone plays whenever they like</label><label><input type="radio" name="hpmode" value="live" ${G.mode==='live'?'checked':''}><strong>All together, live</strong>Everyone plays at the same time, 1 minute per question</label></div>`}
+          <p class="askq" style="margin:16px 0 6px;font-size:18px">Are you playing too?</p><div class="choice" style="margin:0"><label><input type="radio" name="hplay" value="no" ${G.hostPlays?'':'checked'}><strong>No, I’m just hosting</strong>I can see the answers as they come in, and print them</label><label><input type="radio" name="hplay" value="yes" ${G.hostPlays?'checked':''}><strong>Yes, I’m playing too</strong>Keep the answers hidden from me so I can guess</label></div>
+          <p class="small" style="margin:8px 0 0">The game is named after the date automatically: ${esc(G.title||'')}</p></div>
+      ${sample?`<details class="panel" id="d-ai"${(dOpen['d-ai']??nqOpen(qs))?' open':''}><summary>AI helpers</summary>
+          <div class="aibox" style="margin-top:14px"><label for="news" style="font-size:18px">What should this week’s questions be about?</label>
+          <p class="small" style="margin:0 0 4px">Type headlines or topics, one per line, or tap a few below. Leave it empty and the AI picks topical ones.</p>
+          <div class="topics">${['This week’s news','Christmas','Football','Films & TV','Food','Music','Holidays','Our family'].map(t=>`<button type="button" data-topic="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+          <textarea id="news" placeholder="e.g. Arsenal top of the league&#10;Grandma’s 80th birthday&#10;Christmas films">${esc(ls.get('fng-news')||'')}</textarea>
+          <div class="row" style="margin-top:12px"><button class="btn gold" id="ai" type="button">✦ Get question ideas</button></div>
+          <p class="status" id="aistat">Ideas fill your empty questions first.</p></div><div class="ideas" id="ideas"></div></details>`:''}
+      ${qs.map((q,i)=>`<div class="panel" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Question ${i+1}</h3><button class="iconbtn" type="button" data-del="${i}">Remove</button></div>
+        <div class="qedit"><div><label for="q${i}">Question</label><textarea id="q${i}" data-f="q.${i}.q" placeholder="Name 5 …">${esc(q.q)}</textarea>
+          ${VIDEOS?`<label style="margin-top:12px" for="v${i}">Your reveal video (optional, up to 45 MB)</label>
+          ${q.v?`<video src="${esc(blobUrl(q.v))}" controls playsinline preload="metadata"></video><div class="row" style="margin-top:8px"><button class="iconbtn" type="button" data-rmv="${i}">Remove video</button></div>`:`<input type="file" id="v${i}" accept="video/*" capture="user" data-vid="${i}">`}
+`:''}
+          <p class="status" id="vs${i}"></p></div>
+        ${G.hostPlays?`<div class="ans5"><label>Answers</label><p class="note" style="margin:0">${q.a.every(x=>x.trim())?`✓ ${G.amode==='ai'?'The computer has':esc(G.subject||'The contestant')+' has'} answered this one. Hidden from you because you’re playing too.`:G.amode==='ai'?'The computer will answer when you start the game.':`Waiting for ${esc(G.subject||'the contestant')} to answer.`}</p></div>`:G.amode==='ai'?`<div class="ans5"><div class="row" style="justify-content:space-between"><label style="margin:0">The computer’s answers, most obvious first</label>${sample?`<button class="iconbtn" type="button" data-aiq="${i}">${q.a.some(x=>x.trim())?'Redo':'Get'} AI answers</button>`:''}</div>${q.a.map((a,r)=>`<div class="row"><b>${r+1}</b><input aria-label="Answer ${r+1}" data-f="q.${i}.a.${r}" value="${esc(a)}"></div>`).join('')}</div>`:`<div class="ans5"><label>${esc(G.subject||'The contestant')}’s answers</label>${q.a.some(x=>x.trim())?q.a.map((a,r)=>`<div class="row"><b>${r+1}</b><span style="font-weight:700;font-size:18px">${a.trim()?esc(a):'<span class="small">not answered yet</span>'}</span></div>`).join(''):`<p class="note" style="margin:0">Waiting for ${esc(G.subject||'the contestant')} to answer. Their answers will appear here as soon as they fill them in.</p>`}</div>`}</div></div>`).join('')}
+      ${!open&&G.amode!=='ai'?`<div class="panel" style="margin-top:20px"><h3>Send the questions to ${esc(G.subject||'this week’s subject')}</h3>${qs.some(q=>!q.q.trim())?`<p class="small">Once all ${qs.length} questions are written, you’ll be able to send ${esc(G.subject||'them')} a private link here. They answer on their own page, so the answers never show on yours.</p>`:`<p class="small">This private link opens a page where ${esc(G.subject||'they')} answer${G.subject?'s':''} the questions one at a time. Nobody else can open it.</p>${shareRow(`Hi ${G.subject||''}! You’re in the hot seat on the Friday Night Game this week. Answer the questions here, five answers each, most obvious first, and keep them secret: ${linkFor('answers',code+(G.subjKey?'-'+G.subjKey:''))}`,'Your Friday Night Game questions',`Send to ${esc(G.subject||'them')} on WhatsApp`)}`}</div>`:''}
+      ${qs.length<10&&!open?'<div class="row" style="margin-top:14px"><button class="btn ghost" id="addq" type="button">+ Add a question</button></div>':''}
+      <div class="panel startbox${open?' live':''}" style="margin-top:20px">
+        <h2 style="margin:0 0 6px">${open?'Your game is open!':'Start the game'}</h2>
+        <p class="lede" style="margin:0 0 14px">${open?(G.mode==='live'?'Now invite the family. When everyone has joined, press “Run the live game”.':'Now invite the family. Press the green button to send them the game.'):(nq<qs.length?`First write all ${qs.length} questions above (${nq} done so far).`:(na<qs.length&&!aiAns)?`Waiting for ${who} to answer (${na} of ${qs.length} done). Send them their link above.`:'Everything is ready. Press the button to let the family play.')}</p>
+        ${open?shareRow(playMsg,'The Friday Night Game','Invite the family on WhatsApp'):(na===qs.length||aiAns)&&nq===qs.length?'<button class="btn gold bigbtn" id="open" type="button">Start the game</button>':''}
+        <p class="status" id="ostat"></p><p class="status" id="ansstat"></p>
+        ${open?'<div class="row" style="margin-top:10px"><button class="btn ghost" id="unopen" type="button">Back to setup</button><button class="btn red" id="close" type="button">End the game</button></div>':''}
+      </div>
+      <h2 style="margin:28px 0 4px">On game night</h2><p class="small" style="margin:0">Use these on the night itself.</p>
+      <div class="tiles">
+        <a class="tile" href="#show-${esc(code)}"><strong>${G.mode==='live'?'Run the live game':'TV reveal show'}</strong><span>${G.mode==='live'?'Your control room. Put it on the TV and start each round.':'Reveal the answers to everyone on the big screen.'}</span></a>
+        <a class="tile" href="#results-${esc(code)}"><strong>Scoreboard</strong><span>Live scores and everyone’s answers.</span></a>
+        <button class="tile" type="button" data-pdf="questions"><strong>Print questions</strong><span>A sheet with lines for writing answers.</span></button>
+        ${G.hostPlays&&G.status!=='closed'?'':`<button class="tile" type="button" data-pdf="full"><strong>Print everything</strong><span>Questions, ${esc(G.subject||'the contestant')}’s answers, the computer’s answers and everyone’s answers so far, on one PDF.</span></button>`}
+        ${G.hostPlays&&open?`<a class="tile" href="#play-${esc(code)}"><strong>Play the game yourself</strong><span>You’re playing too: join in like everyone else.</span></a>`:''}
+      </div>
+      <p class="status" id="pstat"></p>
+`);
+    { const fs=$('#f-subject'); if(fs){ if(!String(G.subject||'').trim()&&!document.activeElement.closest?.('input,textarea')) setTimeout(()=>fs.focus(),50); fs.addEventListener('change',()=>{ const y=window.scrollY; draw(); window.scrollTo(0,y); }); } }
+    copyBtns(app); app.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>navigator.share({text:b.dataset.share}).catch(()=>{}));
+    app.querySelectorAll('details[id]').forEach(d=>d.ontoggle=()=>{ dOpen[d.id]=d.open; });
+    app.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>printPDF(code,b.dataset.pdf,$('#pstat')));
+    const filledNow=qlist(G).filter(q=>q.q.trim()).length;
+    app.querySelectorAll('textarea[data-f]').forEach(el=>el.addEventListener('change',()=>{ const n=qlist(G).filter(q=>q.q.trim()).length, all=qlist(G).length; if((n===all)!==(filledNow===all)) setTimeout(()=>{ const ae=document.activeElement; if(ae&&ae!==document.body&&app.contains(ae)) return; const y=window.scrollY; draw(); window.scrollTo(0,y); },250); }));
+    app.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{
+      const f=el.dataset.f, p=f.split('.');
+      if(p[0]==='q'){ const i=+p[1], q=qlist(G)[i]; if(p[2]==='q'){ q.q=el.value; q.ai=null; } else q.a[+p[3]]=el.value; G.qs=Object.assign({},G.qs,{[i]:q}); sv.patch({qs:{[i]:p[2]==='q'?{q:el.value,ai:null}:{a:q.a}}}); }
+      else { const v=f==='guesses'?+el.value:el.value; G[f]=v; sv.patch({[f]:v}); }
+    }));
+    $('#news')&&($('#news').oninput=e=>ls.set('fng-news',e.target.value));
+    app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{ const t=$('#news'); t.value=(t.value.trim()?t.value.trim()+'\n':'')+b.dataset.topic; ls.set('fng-news',t.value); b.disabled=true; b.style.opacity=.5; });
+    app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const qs=qlist(G); if(qs.length<=1) return; qs.splice(+b.dataset.del,1); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); });
+    const add=$('#addq'); if(add) add.onclick=()=>{ const qs=qlist(G); qs.push(emptyQ()); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); };
+    app.querySelectorAll('[data-vid]').forEach(inp=>inp.onchange=async()=>{
+      const i=+inp.dataset.vid, f=inp.files[0], st=$('#vs'+i); if(!f) return;
+      if(!assets){ st.textContent='Video uploads need Editor access to this page.'; return; }
+      if(f.size>45*1024*1024){ st.textContent='That video is '+(f.size/1048576).toFixed(0)+' MB. Keep it under 45 MB: film for under two minutes, or at 720p.'; return; }
+      st.textContent='Uploading…';
+      try{ const r=await assets.upload(f); const q=qlist(G)[i]; q.v=r.id; G.qs=Object.assign({},G.qs,{[i]:q}); sv.patch({qs:{[i]:{v:r.id}}}); draw(); }catch(e){ st.textContent='Upload failed: '+(e&&e.message?e.message:'try a smaller file'); }
+    });
+    app.querySelectorAll('[data-rmv]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.rmv; const q=qlist(G)[i]; q.v=null; G.qs=Object.assign({},G.qs,{[i]:q}); sv.patch({qs:{[i]:{v:null}}}); draw(); });
+    const fillAI=async(idx,st,btn)=>{
+      const qs=qlist(G), todo=idx.filter(i=>qs[i].q.trim()); if(!todo.length){ st.textContent='Write the question first.'; return; }
+      btn.disabled=true; st.textContent='The computer is thinking…';
+      try{ const res=await aiAnswers(todo.map(i=>qs[i].q)); let n=0;
+        todo.forEach((i,k)=>{ if(!res[k]) return; qs[i].a=res[k].slice(); qs[i].ai=res[k].slice(); n++; });
+        G.qs=qsObj(qs); if(!String(G.subject||'').trim()) G.subject='The Computer'; sv.replace(G); draw();
+        const s2=$('#ansstat'); if(s2) s2.textContent=n?`Filled ${plural(n,'question')}. Edit any answer you like.`:'No answers came back. Try again.';
+      }catch(e){ st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t get answers right now.'; btn.disabled=false; }
+    };
+    const aa=$('#aians'); if(aa) aa.onclick=()=>{ const qs=qlist(G); fillAI(qs.map((q,i)=>i).filter(i=>!qs[i].a.some(x=>x.trim())),$('#ansstat'),aa); };
+    app.querySelectorAll('[data-aiq]').forEach(b=>b.onclick=()=>fillAI([+b.dataset.aiq],$('#vs'+b.dataset.aiq),b));
+    app.querySelectorAll('input[name=hplay]').forEach(r=>r.onchange=()=>{ G.hostPlays=r.value==='yes'; sv.patch({hostPlays:G.hostPlays}); draw(); });
+    app.querySelectorAll('input[name=hpmode]').forEach(r=>r.onchange=()=>{ G.mode=r.value; sv.patch({mode:r.value}); draw(); });
+    app.querySelectorAll('input[name=hamode]').forEach(r=>r.onchange=()=>{ const v=r.value; const qs=qlist(G);
+      if(v==='ai'){ G.amode='ai'; if(!String(G.subject||'').trim()) G.subject='The Computer'; sv.replace(G); const idx=qs.map((q,i)=>i).filter(i=>qs[i].q.trim()&&!qs[i].a.every(x=>x.trim())); if(idx.length&&sample) fillAI(idx,$('#ansstat'),r); else draw(); }
+      else { G.amode='person'; if(G.subject==='The Computer') G.subject=''; qs.forEach(q=>{ q.a=['','','','','']; }); G.qs=qsObj(qs); sv.replace(G); draw(); } });
+    const op=$('#open'); if(op) op.onclick=async()=>{ if(G.amode==='ai'&&sample){ const qs0=qlist(G), idx=qs0.map((q,i)=>i).filter(i=>!qs0[i].a.every(x=>x.trim())); if(idx.length){ op.disabled=true; $('#ostat').textContent='The computer is answering…'; try{ const res=await aiAnswers(idx.map(i=>qs0[i].q)); idx.forEach((i,k)=>{ if(res[k]){ qs0[i].a=res[k].slice(); qs0[i].ai=res[k].slice(); } }); G.qs=qsObj(qs0); }catch(e){} op.disabled=false; } }
+      const m=missing(); if(m){ $('#ostat').textContent=`Still ${plural(m,'blank')} to fill: every question needs its text and all five answers.`; return; } if(!String(G.subject||'').trim()){ $('#ostat').textContent='Add this week’s contestant’s name first.'; return; }
+      const qs=qlist(G), need=qs.map((q,i)=>i).filter(i=>!Array.isArray(qs[i].ai)||!qs[i].ai.some(Boolean));
+      if(sample&&need.length){ op.disabled=true; $('#ostat').textContent='Getting the computer’s answers to show at each reveal…';
+        try{ const res=await aiAnswers(need.map(i=>qs[i].q)); need.forEach((i,k)=>{ if(res[k]) qs[i].ai=res[k]; }); G.qs=qsObj(qs); }catch(e){} }
+      if(sample){ op.disabled=true; $('#ostat').textContent='Writing the host’s lines for the big reveal…';
+        try{ const qz=await aiQuips(qs.map(q=>({q:q.q,a:q.a}))); qz.forEach((x,i)=>{ if(x) qs[i].quips=x; }); G.qs=qsObj(qs); }catch(e){} }
+      G.status='open'; sv.replace(G); draw(); };
+    const cl=$('#close'); if(cl) cl.onclick=()=>{ G.status='closed'; sv.patch({status:'closed'}); draw(); };
+    const un=$('#unopen'); if(un) un.onclick=()=>{ G.status='setup'; sv.patch({status:'setup'}); draw(); };
+    const renderIdeas=()=>{ const box=$('#ideas'); if(!box) return; const qs=qlist(G), free=qs.some(q=>!q.q.trim());
+      box.innerHTML=ideaList.map((x,k)=>x.used?'':`<div class="idea"><div><strong>${esc(x.q)}</strong>${x.hook?`<div class="small">${esc(x.hook)}</div>`:''}</div><div class="row" style="flex-wrap:nowrap"><select data-where="${k}" aria-label="Where to put this question" style="width:auto">${free?'<option value="next">Next empty</option>':''}${qs.map((q,i)=>`<option value="${i}">${q.q.trim()?'Replace':'Use as'} Q${i+1}</option>`).join('')}</select><button class="btn gold" style="min-height:44px;padding:0 14px" type="button" data-use="${k}">Use</button></div></div>`).join('');
+      box.querySelectorAll('[data-use]').forEach(u=>u.onclick=()=>{ const k=+u.dataset.use, where=box.querySelector(`[data-where="${k}"]`).value, qs=qlist(G);
+        let i=where==='next'?qs.findIndex(q=>!q.q.trim()):+where; if(i<0) i=0;
+        qs[i]=Object.assign(qs[i],{q:ideaList[k].q,ai:null}); G.qs=qsObj(qs); sv.replace(G); ideaList[k].used=true;
+        draw(); const st=$('#aistat'); if(st) st.textContent=`Added as question ${i+1}. Scroll back up for more ideas.`;
+        const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.style.outline='4px solid var(--gold)'; t.style.background='#2a46e8'; setTimeout(()=>{ t.style.outline=''; t.style.background=''; },2500); } }); };
+    renderIdeas();
+    $('#ai')&&($('#ai').onclick=async()=>{
+      if(!sample) return; const st=$('#aistat'), b=$('#ai'); b.disabled=true; st.textContent='Thinking up questions…';
+      try{ const got=await aiIdeas($('#news').value,8); ideaList=got; st.textContent=got.length?'Pick where each one goes, then tap Use.':'No ideas came back. Try again.'; renderIdeas(); }
+      catch(e){ st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t get ideas right now.'; }
+      b.disabled=false;
+    });
+  }
+}
+
+/* ---------- contestant answers ---------- */
+function viewAnswers(code,key){
+  let G=null, drawn=false; const sv=saver(db.doc('games/'+code),t=>{const s=$('#astat'); if(s) s.textContent=t;},()=>G?(G.rev=(G.rev||0)+1):undefined);
+  app.innerHTML=shell('<p class="lede">Loading…</p>');
+  watchGame(code,g=>{ if(g===undefined) return; if(!g) return msg('No game called '+code); if(g.subjKey&&key!==g.subjKey&&!hostOK(g,code,'')) return msg('This link isn’t right','<p>Ask the host to send you your answer link again.</p>'); if(G&&(g.rev||0)<(G.rev||0)) return; const nb=!G||G.n!==g.n||G.status!==g.status; G=g; if(!drawn||(nb&&sv.idle())) draw(); });
+  let qi=0, done=false;
+  function draw(){
+    drawn=true; const locked=G.status!=='setup', qs=qlist(G), who=esc(G.subject||'Contestant');
+    if(locked){ app.innerHTML=shell(`<h2>${who}, your answers are in</h2><p class="note">The game is open now, so your answers are locked. Good luck everyone!</p>`); return; }
+    if(done){ const doneMsg=`Hi ${G.host||''}, I’ve put in all my answers for the Friday Night Game!`;
+      app.innerHTML=shell(`<h2>All done, ${who}!</h2><p class="lede">Your answers are saved. You can still change them until ${esc(G.host||'the host')} opens the game.</p><div class="row" style="margin-bottom:16px"><button class="btn ghost" type="button" id="again">Check my answers</button></div><h3>Let ${esc(G.host||'the host')} know</h3>${shareRow(doneMsg,'My Friday Night Game answers are in')}`);
+      copyBtns(app); $('#again').onclick=()=>{ done=false; qi=0; draw(); }; return; }
+    const q=qs[qi], ready=q.q.trim();
+    app.innerHTML=shell(`<p class="small">${who}, it’s your week · question ${qi+1} of ${qs.length}</p>
+      <div class="panel" style="max-width:720px"><p class="qcard">${esc(q.q||'This question is still being written…')}</p>
+      <p class="small" style="margin-top:-6px">Five answers from your own head, most obvious first. No googling, no AI. Everyone will be guessing these!</p>
+      <div class="ans5">${q.a.map((a,r)=>`<div class="row"><b>${r+1}</b><input aria-label="Answer ${r+1}" data-r="${r}" value="${esc(a)}" autocomplete="off" ${ready?'':'disabled'} placeholder="${r===0?'Most obvious':r===4?'Least obvious':''}"></div>`).join('')}</div>
+      <p class="status" id="astat"></p>
+      <div class="row" style="margin-top:12px">${qi>0?'<button class="btn ghost" type="button" id="back">Back</button>':''}<button class="btn gold" type="button" id="next">${qi<qs.length-1?'Next question':'Finish'}</button></div></div>`);
+    const ins=[...app.querySelectorAll('[data-r]')];
+    ins.forEach(el=>{ el.addEventListener('input',()=>{ const q2=qlist(G)[qi]; q2.a[+el.dataset.r]=el.value; G.qs=Object.assign({},G.qs,{[qi]:q2}); sv.patch({qs:{[qi]:{a:q2.a}}}); });
+      el.addEventListener('paste',e=>{ e.preventDefault(); $('#astat').textContent='Type it yourself, no pasting! It has to come from your own brain.'; });
+      el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const n=ins[ins.indexOf(el)+1]; n?n.focus():$('#next').click(); } }); });
+    const first=ins.find(i=>!i.value)||ins[0]; if(first&&ready) first.focus();
+    $('#next').onclick=()=>{ const q2=qlist(G)[qi]; if(ready&&q2.a.some(x=>!x.trim())){ $('#astat').textContent='Fill in all five answers first.'; return; } if(qi<qs.length-1){ qi++; } else done=true; draw(); window.scrollTo(0,0); };
+    const bk=$('#back'); if(bk) bk.onclick=()=>{ qi--; draw(); };
+  }
+}
+
+/* ---------- player ---------- */
+function viewPlay(code){
+  let G, P=null, gotP=false, started=false, qi=0, saveFailed=false;
+  const pref=db.doc(`games/${code}/players/${uid}`);
+  app.innerHTML=shell('<p class="lede">Finding game '+esc(code)+'…</p>');
+  pref.get().then(s=>{P=s.exists?thaw(s.data()):null;}).catch(()=>{}).finally(()=>{gotP=true;ready();});
+  watchGame(code,(g,why)=>{ if(g===undefined){ if(!started) msg('Still looking…','<p>The game is taking a while to load. Check your connection and the code.</p>'); return; } G=g; if(started&&G.mode==='live'&&P) liveUpdate(); else ready(); });
+  const qs=()=>qlist(G);
+  let screen='', liveTimer=null, revealing=false;
+  subs.push(()=>clearInterval(liveTimer));
+  function liveUpdate(){
+    if(!G||!P) return; const L=G.live||{phase:'lobby'}, q=qs()[L.q||0];
+    if(L.phase==='done'){ if(screen!=='done'){ screen='done'; clearInterval(liveTimer); P.done=true; save(); stageEnd(); } return; }
+    if(L.phase==='lobby'||!q){ if(screen!=='lobby'){ screen='lobby'; app.innerHTML=shell(`<h2>You’re in, ${esc(P.name)}!</h2><p class="lede">Waiting for ${esc(G.host||'the host')} to start the first question. Keep this page open.</p><p class="timer" style="font-size:40px">Get ready…</p>`); } return; }
+    const qn=L.q, R=(P.rounds||{})[qn];
+    if(L.phase==='question'){
+      if(R){ if(screen!=='locked'+qn){ screen='locked'+qn; clearInterval(liveTimer); app.innerHTML=shell(`<p class="small">Question ${qn+1} of ${qs().length}</p><p class="qcard">${esc(q.q)}</p><h2>Locked in: “${esc(R.g[0]||'no answer')}”</h2><p class="lede">Waiting for everyone else… the reveal is coming.</p>`); } return; }
+      if(screen!=='q'+qn){ screen='q'+qn; liveQuestion(qn,L); }
+      return;
+    }
+    if(L.phase==='reveal') liveReveal(qn,L,R);
+  }
+  async function liveQuestion(qn,L){
+    const q=qs()[qn]; clearInterval(liveTimer);
+    app.innerHTML=''; await intro(`Question ${qn+1} of ${qs().length}`,`Q${qn+1}`,q.q);
+    if(screen!=='q'+qn) return;
+    app.innerHTML=shell(`<div class="row" style="justify-content:space-between;align-items:flex-end"><p class="small" style="margin:0">Question ${qn+1} of ${qs().length} · ${esc(P.name)} · ${fmtPts(totalOf(P))} points</p><div class="timer" id="tmr">60</div></div>
+      <p class="qcard">${esc(q.q)}</p><p class="lede">Guess one of the five answers ${esc(G.subject)} gave. Quick, the clock’s ticking!</p>
+      <form id="gf" class="guesses"><input aria-label="Your answer" data-g="0" maxlength="60" autocomplete="off" placeholder="Your answer"><div class="row"><button class="btn gold" id="lock">Lock it in</button></div><p class="status" id="gstat"></p></form>`);
+    const inp=app.querySelector('[data-g]'); inp.focus();
+    const lim=(G.secs||60)*1000, end=Math.min(Date.now()+lim, (L.endsAt||0)>Date.now()?L.endsAt:Date.now()+lim);
+    let sent=false;
+    const submit=()=>{ if(sent) return; sent=true; clearInterval(liveTimer); actx(); const gs=[inp.value.trim()]; const m=localMatch(gs,q.a);
+      P.rounds=Object.assign({},P.rounds,{[qn]:{g:gs,m,pts:sum(m)}}); const saving=save();
+      if(sample&&gs[0]&&!m[0]) aiMatch(gs,q.a).then(ai=>{ if(!ai) return; const R=P.rounds[qn]; const v=ai.m[0]; if(!R.m[0]&&Number.isInteger(v)&&v>=1&&v<=5){ R.m[0]=v; R.f=[ai.half[0]?0.5:1]; R.pts=ptsOf(R); saving.then(save); } }).catch(()=>{});
+      screen=''; liveUpdate(); };
+    $('#gf').onsubmit=e=>{ e.preventDefault(); if(!inp.value.trim()){ $('#gstat').textContent='Type your answer first.'; return; } submit(); };
+    const tick=()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); const t=$('#tmr'); if(t){ t.textContent=left; t.classList.toggle('low',left<=10); } if(left<=0) submit(); else if(left<=5) tone(880,.08,0,'square',.08); };
+    tick(); liveTimer=setInterval(tick,1000);
+  }
+  async function liveReveal(qn,L,R){
+    const q=qs()[qn], shown=Math.min(5,L.shown||0);
+    if(!R){ R={g:[''],m:[0],pts:0}; P.rounds=Object.assign({},P.rounds,{[qn]:R}); save(); }
+    const tagFor=r=>{ const j=R.m.indexOf(r); return j<0?'':(R.f||[])[j]===0.5?`Half! +${fmtPts(r/2)}`:`You +${r}`; };
+    if(screen!=='rev'+qn){ screen='rev'+qn; clearInterval(liveTimer); revealing=false;
+      app.innerHTML=shell(`<p class="small">Question ${qn+1} of ${qs().length} · the reveal</p><p class="qcard">${esc(q.q)}</p>
+        <div class="stage"><div><h3>Your answer</h3><div class="chips" id="mine"><span class="chip">${esc(R.g[0]||'no answer')}</span></div><p class="lede" style="margin-top:14px">Watch the board: ${esc(G.host||'the host')} is revealing the answers.</p></div>
+        <div>${board(q.a,[0,0,0,0,0])}<p class="quip" id="quip"></p><div id="after"></div></div></div>`);
+      app.dataset.shown='0'; }
+    let cur=+app.dataset.shown||0;
+    if(revealing) return; revealing=true;
+    while(cur<shown){ cur++; app.dataset.shown=String(cur); const r=cur; const qp=$('#quip'); if(!qp) break; qp.classList.remove('say'); qp.textContent='';
+      if(shown-r>1){ const el=$('#slot'+r); el.classList.add('open'); if(tagFor(r)) el.classList.add('hit'); el.querySelector('.a').textContent=q.a[r-1]; el.querySelector('.p').textContent=tagFor(r)||plural(r,'pt'); continue; }
+      await revealSlot(r,q.a[r-1],tagFor(r)); qp.textContent=quipFor(q,r); void qp.offsetWidth; qp.classList.add('say'); }
+    revealing=false;
+    const now=Math.min(5,(G.live||{}).shown||0); if(now>cur&&(G.live||{}).q===qn) return liveReveal(qn,G.live,R);
+    if(cur>=5&&$('#after')&&!$('#after').innerHTML){ const pp=ptsOf(R); if(pp){ $('#mine .chip')?.classList.add('hit'); fanfare(); }
+      $('#after').innerHTML=`<p class="score" style="margin:16px 0 0">+${fmtPts(pp)}</p><p class="lede">Total: ${fmtPts(totalOf(P))} points. Next question coming up…</p>`+computerList(q,R.g[0]); }
+  }
+  function ready(){
+    if(!gotP||G===undefined||started) return;
+    if(!G) return msg('No game with code '+code,'<p>Check the code with the host.</p>');
+    if(P&&P.done){ started=true; return stageEnd(); }
+    if(G.status==='closed'){ return msg('This game has finished',`<p><a class="btn gold" href="#results-${esc(code)}">See the scores</a></p>`); }
+    if(G.status!=='open') return msg('Not open yet',`<p>${esc(G.host||'The host')} is still setting up this game. This page will start by itself as soon as it opens.</p>`);
+    started=true;
+    if(G.mode==='live'){ if(!P) stageName(); else liveUpdate(); return; }
+    if(!P) stageName(); else { qi=0; while(P.rounds&&P.rounds[qi]) qi++; qi<qs().length?stageQ():stageEnd(); }
+  }
+  async function save(){ P.total=totalOf(P); try{ await pref.set(P); }catch(e){ saveFailed=true; } }
+  function stageName(){
+    app.innerHTML=shell(`<h2>${esc(G.title||'The Friday Night Game')}</h2><p class="lede">This week’s contestant is <strong>${esc(G.subject)}</strong>. There are ${plural(qs().length,'question')}.${G.mode==='live'?' This is a <strong>live game</strong>: everyone plays together and you get one minute per question.':''} You get one guess per question at the five answers ${esc(G.subject)} gave. Match their number 1 for 1 point, up to 5 points for their number 5.</p>
+      <form id="nm" class="panel" style="max-width:520px"><label for="pname">Your name</label><input id="pname" maxlength="30" value="${esc(myName)}" required><div class="row" style="margin-top:14px"><button class="btn gold">Let’s play</button></div></form>`);
+    $('#nm').onsubmit=async e=>{ e.preventDefault(); actx(); const n=$('#pname').value.trim(); if(!n) return; ls.set('fng-name',n); P={name:n,at:Date.now(),rounds:{},total:0,done:false}; await save(); if(G.mode==='live'){ screen=''; liveUpdate(); return; } qi=0; stageQ(); };
+  }
+  async function stageQ(){
+    const q=qs()[qi], k=1;
+    app.innerHTML=''; await intro(`Question ${qi+1} of ${qs().length}`,`Q${qi+1}`,q.q);
+    app.innerHTML=shell(`<p class="small">Question ${qi+1} of ${qs().length} · ${esc(P.name)} · ${fmtPts(totalOf(P))} points so far</p>
+      <p class="qcard">${esc(q.q)}</p><p class="lede">Guess one of the five answers ${esc(G.subject)} gave. The less obvious, the more points.</p>
+      <form id="gf" class="guesses">${Array.from({length:k},(_,j)=>`<input aria-label="Your answer" data-g="${j}" maxlength="60" autocomplete="off" placeholder="Your answer">`).join('')}
+      <div class="row"><button class="btn gold" id="lock">Lock it in</button></div><p class="status" id="gstat"></p></form>`);
+    const first=app.querySelector('[data-g]'); if(first) first.focus();
+    $('#gf').onsubmit=e=>{ e.preventDefault(); actx();
+      const gs=[...app.querySelectorAll('[data-g]')].map(i=>i.value.trim());
+      if(!gs.some(Boolean)){ $('#gstat').textContent='Type your answer first.'; return; }
+      $('#lock').disabled=true;
+      const m=localMatch(gs,q.a); P.rounds=Object.assign({},P.rounds,{[qi]:{g:gs,m,pts:sum(m)}}); if(qi===qs().length-1) P.done=true;
+      const saving=save();
+      // Anything the quick checker couldn't place goes to the AI in the background while the reveal starts.
+      const aiP=(sample&&m.some((r,j)=>!r&&norm(gs[j]))) ? aiMatch(gs,q.a).then(ai=>{
+        if(!ai) return false; const R=P.rounds[qi], used=new Set(R.m.filter(Boolean)); let changed=false; R.f=R.f||R.m.map(()=>1);
+        R.m.forEach((r,j)=>{ const v=ai.m[j]; if(!r&&norm(R.g[j])&&Number.isInteger(v)&&v>=1&&v<=5&&!used.has(v)){ R.m[j]=v; R.f[j]=ai.half[j]?0.5:1; used.add(v); changed=true; } });
+        if(changed){ R.pts=ptsOf(R); saving.then(save); } return changed; }).catch(()=>false) : null;
+      stageReveal(aiP); };
+  }
+  function stageReveal(aiP,allOpen){
+    const q=qs()[qi], R=P.rounds[qi], last=qi===qs().length-1; let shown=0, aiDone=!aiP;
+    if(aiP) aiP.then(()=>{ aiDone=true; });
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    const settle=ms=>aiDone?Promise.resolve():Promise.race([aiP,wait(ms)]);
+    const tagFor=r=>{ const j=R.m.indexOf(r); return j<0?'':(R.f||[])[j]===0.5?`Half! +${fmtPts(r/2)}`:`You +${r}`; };
+    app.innerHTML=shell(`<p class="small">Question ${qi+1} of ${qs().length} · the reveal</p><p class="qcard">${esc(q.q)}</p>
+      <div class="stage"><div>${VIDEOS&&q.v?`<video id="vid" src="${esc(blobUrl(q.v))}" controls playsinline preload="auto"></video><p class="small">${esc(G.host||'The host')}’s reveal. Play it, then flip the board along with it.</p>`:''}
+        <h3>Your answer</h3><div class="chips" id="mine">${R.g.filter(Boolean).map(g=>`<span class="chip">${esc(g)}</span>`).join('')}</div>
+        ${saveFailed?`<p class="note">Your answer couldn’t be saved to the shared scoreboard, probably because you only have view access. Your score still counts here; send it to ${esc(G.host||'the host')} at the end.</p>`:''}</div>
+        <div>${board(q.a,[0,0,0,0,0])}<div class="row" style="margin-top:14px"><button class="btn gold" id="rev" type="button">Reveal number 1</button><button class="btn ghost" id="all" type="button">Show all</button></div>
+        <p class="quip" id="quip"></p><div id="after"></div></div></div>`);
+    const vid=$('#vid'); if(vid&&!allOpen) vid.play().catch(()=>{});
+    const openAll=()=>{ for(let r=shown+1;r<=5;r++){ const el=$('#slot'+r); el.classList.add('open'); if(tagFor(r)) el.classList.add('hit'); el.querySelector('.a').textContent=q.a[r-1]; el.querySelector('.p').textContent=tagFor(r)||plural(r,'pt'); } shown=5; };
+    const finish=(quiet)=>{ $('#rev').style.display='none'; $('#all').style.display='none';
+      if(ptsOf(R)) { $('#mine').querySelector('.chip')?.classList.add('hit'); if(!quiet) fanfare(); }
+      const pp=ptsOf(R), half=(R.f||[]).includes(0.5)&&pp;
+      $('#after').innerHTML=`<p class="score" style="margin:16px 0 0">+${fmtPts(pp)}</p><p class="lede">${pp?(half?`Close enough for half points on their number ${R.m.find(Boolean)}.`:`You matched their number ${R.m.find(Boolean)}.`):`Not on the board this time.`} Total: ${fmtPts(totalOf(P))} points.</p><button class="btn gold" id="nx" type="button">${last?'See the final scores':'Next question'}</button>`;
+      $('#after').insertAdjacentHTML('beforeend',computerList(q,R.g[0]));
+      $('#nx').onclick=()=>{ if(last) stageEnd(); else { qi++; stageQ(); } }; };
+    if(allOpen){ openAll(); finish(true); return; }
+    $('#rev').onclick=async()=>{ const b=$('#rev'); b.disabled=true; shown++; const r=shown;
+      const qp=$('#quip'); qp.classList.remove('say'); qp.textContent='';
+      await revealSlot(r,q.a[r-1],async()=>{ await settle(2500); return tagFor(r); });
+      qp.textContent=quipFor(q,r); void qp.offsetWidth; qp.classList.add('say'); if(tts&&ls.get('fng-voice')!=='0') tts.speak(quipFor(q,r)).catch(()=>{});
+      if(shown>=5) return finish(); b.disabled=false; b.textContent='Reveal number '+(shown+1); };
+    $('#all').onclick=async()=>{ const b=$('#all'); b.disabled=true; $('#rev').disabled=true; if(!aiDone){ b.textContent='Checking…'; await settle(4000); } openAll(); finish(); };
+  }
+  function stageEnd(){
+    const summary=`${P.name}: ${fmtPts(totalOf(P))} points in ${G.title||'the Friday Night Game'} (${qs().map((q,i)=>'Q'+(i+1)+' '+fmtPts(ptsOf(P.rounds[i]))).join(', ')})`;
+    app.innerHTML=shell(`<h2>That’s the game, ${esc(P.name)}</h2><p class="score">${fmtPts(totalOf(P))}</p><p class="lede">points from ${plural(qs().length,'question')}.</p>
+      ${saveFailed?`<div class="note"><p style="margin:0 0 8px">Your score didn’t reach the shared scoreboard. Copy it and send it to ${esc(G.host||'the host')}:</p><div class="link"><code>${esc(summary)}</code><button class="iconbtn" type="button" data-copy="${esc(summary)}">Copy</button></div></div>`:''}
+      <h3 style="margin-top:20px">Scoreboard so far</h3><ol class="lb" id="lb"><li><span></span><span>Loading…</span><span></span></li></ol>
+      <p style="margin-top:16px"><a class="btn gold" href="#results-${esc(code)}">Full results</a></p>`);
+    copyBtns(app);
+    watchPlayers(code,ps=>{ const el=$('#lb'); if(!el) return; ps.sort((a,b)=>totalOf(b)-totalOf(a)); el.innerHTML=ps.map((p,i)=>`<li><span>${i+1}</span><span>${esc(p.name)}${p.done||p.manual?'':' <span class="small">(still playing)</span>'}</span><span class="t">${fmtPts(totalOf(p))}</span></li>`).join('')||'<li><span></span><span>No scores yet</span><span></span></li>'; });
+  }
+}
+
+/* ---------- results ---------- */
+function viewResults(code){
+  let G, ps=[]; const isHost=()=>G&&(G.hostId===uid||(G.hostKey?hostOK(G,code,''):isEditor));
+  app.innerHTML=shell('<p class="lede">Loading scores…</p>');
+  watchGame(code,g=>{ if(g===undefined) return; if(!g) return msg('No game called '+code); G=g; draw(); });
+  watchPlayers(code,list=>{ ps=list; draw(); });
+  function draw(){
+    if(!G) return; const qs=qlist(G); ps.sort((a,b)=>totalOf(b)-totalOf(a)); const host=isHost();
+    const ae=document.activeElement; if(ae&&/SELECT|INPUT/.test(ae.tagName)&&app.contains(ae)) return;
+    app.innerHTML=shell(`<h2>${esc(G.title||'Scores')}</h2><p class="lede">Contestant: ${esc(G.subject||'?')} · ${plural(ps.length,'player')}</p>
+      <div class="two"><div><ol class="lb">${ps.map((p,i)=>`<li><span>${i===0&&totalOf(p)>0?'★':i+1}</span><span>${esc(p.name)}${p.done||p.manual?'':' <span class="small">(still playing)</span>'}</span><span class="t">${fmtPts(totalOf(p))}</span></li>`).join('')||'<li><span></span><span>No players yet</span><span></span></li>'}</ol>
+        ${host?`<form id="man" class="panel" style="margin-top:16px"><h3>Add a score by hand</h3><p class="small">For anyone who played on paper or couldn’t save.</p><div class="row"><input id="mn" placeholder="Name" style="flex:2 1 140px"><input id="mt" type="number" min="0" max="150" placeholder="Points" style="flex:1 1 90px"><button class="btn ghost">Add</button></div></form>`:''}</div>
+        <div class="panel"><h3>The answers</h3>${qs.map((q,i)=>`<p style="margin:0 0 10px"><strong>${i+1}. ${esc(q.q)}</strong><br><span class="small">${G.status==='closed'||(host&&!G.hostPlays)||ps.some(p=>p.id===uid&&p.done)?q.a.map((a,r)=>`${r+1} ${esc(a)}`).join(' · '):'Revealed once you’ve played'}</span></p>`).join('')}</div></div>
+      ${ps.some(p=>!p.manual)?`<h3 style="margin-top:24px">Everyone’s answers</h3>${host?'<p class="small">Spotted a fair answer the checker missed? Change which answer it matched and the score updates.</p>':''}
+      <div class="scroll"><table><thead><tr><th>Player</th>${qs.map((_,i)=>`<th>Q${i+1}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+      ${ps.filter(p=>!p.manual).map(p=>`<tr><td><strong>${esc(p.name)}</strong></td>${qs.map((_,i)=>{const R=(p.rounds||{})[i]; if(!R) return '<td class="small">–</td>'; return `<td>${R.g.map((g,j)=>g?`<div>${host?`<select data-p="${esc(p.id)}" data-q="${i}" data-j="${j}" aria-label="Match for ${esc(g)}">${['0','1','2','3','4','5','1h','2h','3h','4h','5h'].map(v=>{const cur=(R.m[j]||0)+((R.f||[])[j]===0.5&&R.m[j]?'h':''); return `<option value="${v}"${String(cur)===v?' selected':''}>${v==='0'?'✗':v.endsWith('h')?'½ #'+v[0]:'#'+v}</option>`;}).join('')}</select> `:''}<span class="${R.m[j]?'pill':''}">${esc(g)}</span></div>`:'').join('')}<div class="small">${fmtPts(ptsOf(R))} pts</div></td>`}).join('')}<td class="num"><strong>${fmtPts(totalOf(p))}</strong></td></tr>`).join('')}
+      </tbody></table></div>`:''}
+      <p style="margin-top:20px" class="row"><a class="btn ghost" href="#play-${esc(code)}">Play this game</a>${host?`<a class="btn ghost" href="#show-${esc(code)}">Reveal show</a><a class="btn ghost" href="#host-${esc(code)}">Back to setup</a>${G.hostPlays&&G.status!=='closed'?'':'<button class="btn ghost" type="button" id="rpdf">Print everything</button>'}`:''}</p><p class="status" id="rpstat"></p>`);
+    const rp=$('#rpdf'); if(rp) rp.onclick=()=>printPDF(code,'full',$('#rpstat'));
+    app.querySelectorAll('select[data-p]').forEach(s=>s.onchange=async()=>{ const p=ps.find(x=>x.id===s.dataset.p); if(!p) return; const P=JSON.parse(JSON.stringify(p)); delete P.id; const R=P.rounds[s.dataset.q], j=+s.dataset.j; R.f=R.f||R.m.map(()=>1); R.m[j]=parseInt(s.value); R.f[j]=s.value.endsWith('h')?0.5:1; R.pts=ptsOf(R); P.total=totalOf(P); s.blur(); try{ await db.doc(`games/${code}/players/${p.id}`).set(P);}catch(e){} });
+    const man=$('#man'); if(man) man.onsubmit=async e=>{ e.preventDefault(); const n=$('#mn').value.trim(), t=+$('#mt').value||0; if(!n) return; try{ await db.collection(`games/${code}/players`).doc('hand-'+Date.now().toString(36)).set({name:n,manual:true,total:t,done:true,rounds:{},at:Date.now()}); }catch(e){} };
+  }
+}
+
+/* ---------- the host's reveal show ---------- */
+function viewShow(code,key){
+  let G, ps=[], qi=0, shown=0, busy=false, allowed=false, justShown=false;
+  app.innerHTML=shell('<p class="lede">Warming up the studio…</p>');
+  watchGame(code,g=>{ if(g===undefined) return; if(!g) return msg('No game called '+code); const first=!G; G=g; if(first){ if(hostOK(g,code,key)){ allowed=true; draw(); } else hostGate(code,g,()=>{ allowed=true; draw(); }); } });
+  watchPlayers(code,list=>{ ps=list.filter(p=>!p.manual); if(G&&!busy&&allowed) draw(); });
+  const tally=()=>{ const t={}; ps.forEach(p=>{ let s=0; for(let i=0;i<=qi;i++){ const R=(p.rounds||{})[i]; if(!R) continue; s+=i<qi?ptsOf(R):ptsOf({m:R.m.map(r=>r<=shown?r:0),f:R.f}); } t[p.id]=s; }); return t; };
+  let ctlTimer=null; subs.push(()=>clearInterval(ctlTimer));
+  const setLive=async L=>{ G.live=Object.assign({},G.live||{},L); try{ await db.doc('games/'+code).update({live:G.live}); }catch(e){} };
+  function liveDraw(){
+    const L=G.live||{phase:'lobby'}, qs=qlist(G); clearInterval(ctlTimer);
+    if(L.phase==='lobby'||!L.phase){
+      app.innerHTML=shell(`<p class="small">${esc(G.title)} · live game night</p><h2>Join the game!</h2><p class="lede">Open the game link, or go to the Friday Night Game and enter code</p><div class="bigcode" style="font-size:clamp(56px,12vw,120px)">${esc(code)}</div>
+        <h3 style="margin-top:20px">${plural(ps.length,'player')} in the room</h3><div class="lobby">${ps.map(p=>`<span class="in">${esc(p.name)}</span>`).join('')||'<span>Waiting for players…</span>'}</div>
+        <div class="row" style="margin-top:22px"><button class="btn gold" id="lgo" type="button" ${ps.length?'':'disabled'}>Start question 1</button></div><p class="small">Each question gets ${G.secs||60} seconds.</p>`);
+      $('#lgo').onclick=async()=>{ busy=true; await setLive({phase:'question',q:0,shown:0,endsAt:Date.now()+(G.secs||60)*1000}); await intro('Question 1 of '+qs.length,'Q1',qs[0].q); busy=false; liveDraw(); };
+      return;
+    }
+    qi=L.q||0; shown=Math.min(5,L.shown||0);
+    if(L.phase==='question'){
+      const q=qs[qi], answered=ps.filter(p=>(p.rounds||{})[qi]).length;
+      app.innerHTML=shell(`<div class="row" style="justify-content:space-between;align-items:flex-end"><p class="small" style="margin:0">${esc(G.title)} · Question ${qi+1} of ${qs.length}</p><div class="timer" id="tmr"></div></div><p class="qcard">${esc(q.q)}</p>
+        <p class="lede">${answered} of ${ps.length} locked in</p><div class="lobby">${ps.map(p=>`<span class="${(p.rounds||{})[qi]?'in':''}">${esc(p.name)}${(p.rounds||{})[qi]?' ✓':''}</span>`).join('')}</div>
+        <div class="row" style="margin-top:20px"><button class="btn gold" id="lrev" type="button">Time’s up, start the reveal</button></div>`);
+      const toReveal=async()=>{ clearInterval(ctlTimer); if((G.live||{}).phase!=='question') return; busy=true; await setLive({phase:'reveal',shown:0}); busy=false; draw(); };
+      $('#lrev').onclick=toReveal;
+      const tick=()=>{ const left=Math.max(0,Math.ceil(((L.endsAt||0)-Date.now())/1000)); const t=$('#tmr'); if(t){ t.textContent=left; t.classList.toggle('low',left<=10); } if(left<=0||(ps.length&&answered>=ps.length)) { setTimeout(toReveal,left<=0?1500:2500); clearInterval(ctlTimer); } };
+      tick(); ctlTimer=setInterval(tick,1000);
+      return;
+    }
+    if(L.phase==='done') return;
+    drawBoard(true);
+  }
+  function draw(){ if(G.mode==='live') return liveDraw(); drawBoard(false); }
+  function drawBoard(live){
+    const qs=qlist(G), q=qs[qi], t=tally(), tags={};
+    for(let r=1;r<=shown;r++){ const who=ps.map(p=>{const R=(p.rounds||{})[qi]; if(!R) return ''; const j=R.m.indexOf(r); return j<0?'':p.name+' +'+fmtPts((R.f||[])[j]===0.5?r/2:r);}).filter(Boolean); if(who.length) tags[r]=who.join(', '); }
+    const order=[...ps].sort((a,b)=>t[b.id]-t[a.id]);
+    app.innerHTML=shell(`<p class="small">${esc(G.title)} · Question ${qi+1} of ${qs.length} · ${esc(G.subject)}’s answers</p><p class="qcard">${esc(q.q)}</p>
+      <div class="stage"><div>${board(q.a,[1,2,3,4,5].map(r=>r<=shown),tags)}<p class="quip${justShown?' say':''}">${shown?esc(quipFor(q,shown)):''}</p>
+        <div class="row" style="margin-top:14px">${shown<5?`<button class="btn gold" id="rev" type="button">Reveal number ${shown+1}</button>`:qi<qs.length-1?'<button class="btn gold" id="nq" type="button">Next question</button>':'<button class="btn red" id="win" type="button">Crown the winner</button>'}
+        ${qi>0&&!live?'<button class="btn ghost" id="pq" type="button">Previous question</button>':''}</div><p class="small">Space bar reveals the next answer.</p>${shown>=5?computerList(q):''}</div>
+      <div><h3>What everyone said</h3><div class="pcards">${ps.map(p=>{const R=(p.rounds||{})[qi]; const got=R?R.m.filter(r=>r&&r<=shown):[]; return `<div class="pcard${got.length?' got':''}"><h3><span>${esc(p.name)}</span><span>${fmtPts(t[p.id])}</span></h3>${R?`<div class="chips">${R.g.map((g,j)=>g?`<span class="chip${R.m[j]&&R.m[j]<=shown?' hit':''}">${esc(g)}</span>`:'').join('')}</div>`:'<span class="small">Hasn’t answered yet</span>'}</div>`}).join('')||'<p class="small">Nobody has played yet. Send round the player link.</p>'}</div>
+        <h3 style="margin-top:18px">Leaderboard</h3><ol class="lb">${order.map((p,i)=>`<li><span>${i+1}</span><span>${esc(p.name)}</span><span class="t">${fmtPts(t[p.id])}</span></li>`).join('')}</ol></div></div>`);
+    const rv=$('#rev'); if(rv) rv.onclick=async()=>{ if(busy) return; busy=true; rv.disabled=true; const r=shown+1; await revealSlot(r,q.a[r-1],ps.some(p=>((p.rounds||{})[qi]||{m:[]}).m.includes(r))?' ':''); shown=r; if(live) await setLive({shown:r}); busy=false; justShown=true; draw(); justShown=false; if(tts&&ls.get('fng-voice')!=='0') tts.speak(quipFor(q,r)).catch(()=>{}); };
+    const nq=$('#nq'); if(nq) nq.onclick=async()=>{ busy=true; qi++; shown=0; if(live) await setLive({phase:'question',q:qi,shown:0,endsAt:Date.now()+(G.secs||60)*1000+2700}); await intro(`Question ${qi+1} of ${qs.length}`,`Q${qi+1}`,qs[qi].q); busy=false; draw(); };
+    const pq=$('#pq'); if(pq) pq.onclick=()=>{ qi--; shown=5; draw(); };
+    const wn=$('#win'); if(wn) wn.onclick=()=>{ if(live) setLive({phase:'done'}); fanfare(); const top=order[0]; app.innerHTML=shell(`<p class="small">${esc(G.title)}</p><h1 class="logo">${top?esc(top.name):'Nobody'}</h1><p class="score">${top?fmtPts(t[top.id]):0} points</p><p class="lede">wins the Friday Night Game.</p><ol class="lb" style="max-width:560px">${order.map((p,i)=>`<li><span>${i+1}</span><span>${esc(p.name)}</span><span class="t">${fmtPts(t[p.id])}</span></li>`).join('')}</ol><p style="margin-top:16px"><a class="btn ghost" href="#results-${esc(code)}">Full results</a></p>`); };
+  }
+  const onKey=e=>{ if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ const b=$('#rev')||$('#nq'); if(b){ e.preventDefault(); b.click(); } } };
+  document.addEventListener('keydown',onKey); subs.push(()=>document.removeEventListener('keydown',onKey));
+}
+
+/* ---------- router & boot ---------- */
+const views={host:viewHost,play:viewPlay,answers:viewAnswers,results:viewResults,show:viewShow};
+function route(){
+  clearSubs(); window.scrollTo(0,0);
+  if(!db) return msg('Not connected yet','<p>This site isn’t connected to its database yet. Add the Supabase settings in Netlify and redeploy.</p>');
+  const h=location.hash.slice(1), m=h.match(/^(host|play|answers|results|show)-([A-Za-z0-9]{3,8})(?:-([A-Za-z0-9]{3,8}))?$/);
+  if(m) return views[m[1]](m[2].toUpperCase(),(m[3]||'').toUpperCase());
+  viewHome();
+}
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+async function boot(){
+  [db,user,sample,assets,downloads,tts]=await Promise.all(['db','user','sample','assets','downloads','tts'].map(use));
+  try{ uid=user?await user.id():null; }catch(e){}
+  if(!uid){ uid=ls.get('fng-id'); if(!uid){ uid='p'+Math.random().toString(36).slice(2,12); ls.set('fng-id',uid); } }
+  try{ const me=user&&await user.me(); myName=(me&&me.name)||''; }catch(e){}
+  try{ canWrite=user&&user.can?await user.can('data.write'):null; }catch(e){}
+  try{ isEditor=!!(user&&await user.canEdit()); }catch(e){}
+  window.addEventListener('hashchange',route); route();
+}
+boot();
+}
+</script>
+</body>
+</html>
