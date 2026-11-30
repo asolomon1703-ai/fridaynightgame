@@ -65,11 +65,21 @@
     raw: async (input, opts) => {
       const prompt = typeof input === 'string' ? input : input.map(m => m.content).join('\n\n');
       if (C && C.geminiKey) {
-        const model = C.geminiModel || 'gemini-flash-latest';
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(C.geminiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.7 } }), signal: opts && opts.signal });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) { const e = new Error((j.error && j.error.message) || 'AI error'); e.code = r.status === 429 ? 'rate_limited' : 'unavailable'; throw e; }
-        return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+        const models = [C.geminiModel || 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+        let lastErr;
+        for (let i = 0; i < models.length; i++) {
+          if (opts && opts.signal && opts.signal.aborted) break;
+          let r, j;
+          try {
+            r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(models[i]) + ':generateContent?key=' + encodeURIComponent(C.geminiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.7 } }), signal: opts && opts.signal });
+            j = await r.json().catch(() => ({}));
+          } catch (err) { if (err && err.name === 'AbortError') throw err; lastErr = err; continue; }
+          if (r.ok) return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('');
+          lastErr = new Error((j.error && j.error.message) || 'AI error'); lastErr.code = r.status === 429 ? 'rate_limited' : 'unavailable';
+          if (r.status === 400 || r.status === 401 || r.status === 403) throw lastErr;
+          await new Promise(res => setTimeout(res, 600 * (i + 1)));
+        }
+        throw lastErr || new Error('AI error');
       }
       const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }), signal: opts && opts.signal });
       const j = await r.json().catch(() => ({}));
