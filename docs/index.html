@@ -117,6 +117,42 @@ textarea{min-height:110px;resize:vertical;line-height:1.4}
 .links{display:grid;gap:8px}
 .link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .link code{flex:1 1 200px;background:var(--board);padding:8px 10px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.aipanel{padding:0!important;overflow:hidden;background:linear-gradient(160deg,#2446ee,#0d23a0 60%)!important}
+.aipanel>summary{padding:clamp(14px,2.2vw,22px)}
+.aisum{display:flex;align-items:center;gap:14px;font:clamp(17px,2.3vw,21px) Bungee,sans-serif}
+.aisum i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(#ffe56b,var(--gold));color:#0a1a7a;font-style:normal;font-size:22px;box-shadow:0 4px 0 #b8931a}
+.aisum small{display:block;margin-top:3px;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--soft)}
+.aiflow{display:grid;gap:18px;padding:4px clamp(14px,2.2vw,22px) clamp(14px,2.2vw,22px)}
+.aistep{display:flex;gap:14px;align-items:flex-start}
+.aino{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);font:14px Bungee,sans-serif;margin-top:2px}
+.aih{margin:2px 0 10px;font-weight:800;font-size:18px}
+.aipanel .topics{margin:0 0 10px}
+.aipanel .topics button{border-color:#4b6bff;background:#0a1d8c}
+.aipanel .topics button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0a1a7a}
+.aipanel .topics button[aria-pressed="true"]::before{content:"✓ "}
+.aipanel #news{min-height:0;background:#071a80}
+.aigo{min-height:54px;padding:0 26px;font-size:18px}
+.aigo[disabled]{opacity:.85;cursor:wait}
+.aigo[disabled] span{display:inline-block;animation:spin 1s linear infinite}
+.ideabar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px clamp(14px,2.2vw,22px);background:#071a80;border-top:2px solid var(--edge)}
+.ideabar[hidden]{display:none}
+.aipanel #aistat:empty{display:none}
+#fillall{border-color:var(--gold);color:var(--gold);font-weight:800}
+#fillall:hover{background:var(--gold);color:#0a1a7a}
+#fillall[hidden]{display:none}
+.aipanel .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:0;padding:0 clamp(14px,2.2vw,22px)}
+.aipanel .ideas:not(:empty){padding-top:14px;padding-bottom:clamp(14px,2.2vw,22px);background:#071a80}
+.aipanel .idea{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border-radius:14px;background:linear-gradient(#10279f,#0a1d8c);border:2px solid #2f4ff0;animation:fadein .4s var(--d,0s) both}
+.aipanel .idea:hover{border-color:var(--gold)}
+.aipanel .idea strong{font:800 19px/1.25 "Barlow Semi Condensed",sans-serif}
+.idea .hook{align-self:flex-start;padding:2px 10px;border-radius:99px;background:#051259;color:var(--soft);font-size:13px;font-weight:700}
+.idea .acts{display:flex;gap:8px;align-items:center;margin-top:auto}
+.idea .acts select{flex:1;min-width:0;min-height:40px;padding:0 8px;font-size:15px;background:#051259}
+.idea .acts .btn{min-height:40px;padding:0 16px;flex:none}
+.idea.skel{min-height:120px;border-style:dashed;background:linear-gradient(90deg,#0a1d8c 25%,#1631c4 50%,#0a1d8c 75%) 0 0/200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.idea.gone{animation:ideaout .35s ease-in both}
+@keyframes ideaout{to{opacity:0;transform:scale(.9)}}
 .ideas{display:grid;gap:8px;margin-top:12px}
 .idea{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0a1d8c;border:2px solid #2f4ff0;padding:12px 14px;border-radius:14px;transition:border-color .15s}
 .idea:hover{border-color:var(--gold)}
@@ -316,8 +352,8 @@ details.panel>summary::-webkit-details-marker{display:none}
 @media (max-width:860px){.hero-grid,.stage,.qedit{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.two,.share{grid-template-columns:minmax(0,1fr)}.slot{grid-template-columns:42px minmax(0,1fr) auto;min-height:54px}.slot .n{width:36px;height:36px;font-size:18px}table{font-size:13px}}
 </style>
-<script src="config.js?v=1796070293"></script>
-<script src="shim.js?v=1796070293"></script>
+<script src="config.js?v=1796073020"></script>
+<script src="shim.js?v=1796073020"></script>
 </head>
 <body>
 <header class="top"><a class="brand" href="#home">The Friday Night Game</a><button class="iconbtn" id="mute" type="button">Sound on</button></header>
@@ -450,13 +486,13 @@ function saver(ref,onStatus,bump){
 
 /* ---------- AI questions ---------- */
 async function aiIdeas(news,n){
-  const prompt=`You write questions for "The Friday Night Game", a family game played in the UK. Each week the host asks one person (family, a friend or a colleague) questions about anything: the news, something personal to that person, or any theme the host chooses. Every question must ask for exactly five answers that a person could rank from most obvious to least obvious. Good examples: "Name 5 words beginning with LIV" (after a Liverpool story), "Name 5 Liverpool defenders", "Name 5 things you take on a skiing holiday". Keep questions short, fun and family-friendly, answerable from general knowledge without looking anything up, and mix sport, entertainment, word play and everyday life. Stay away from deaths, disasters, crime and divisive politics.\n\nThe host's headlines, topics or theme for this week (base the questions on these):\n${news.trim()||'(none given: use seasonal, sport and pop-culture topics a UK family would know about this time of year)'}\n\nReply with JSON only: an array of ${n} objects like {"q":"Name 5 ...","hook":"the news story it comes from, in a few words"}.`;
+  const prompt=`You write questions for "The Friday Night Game", a family game played in the UK. Each week the host asks one person (family, a friend or a colleague) questions about anything: the news, something personal to that person, or any theme the host chooses. Every question must ask for exactly five answers that a person could rank from most obvious to least obvious. Only ask questions that have at least five clearly correct answers (for example, not the stations on a Monopoly board, which has only four). Good examples: "Name 5 words beginning with LIV" (after a Liverpool story), "Name 5 Liverpool defenders", "Name 5 things you take on a skiing holiday". Keep questions short, fun and family-friendly, answerable from general knowledge without looking anything up, and mix sport, entertainment, word play and everyday life. Stay away from deaths, disasters, crime and divisive politics.\n\nThe host's headlines, topics or theme for this week (base the questions on these):\n${news.trim()||'(none given: use seasonal, sport and pop-culture topics a UK family would know about this time of year)'}\n\nReply with JSON only: an array of ${n} objects like {"q":"Name 5 ...","hook":"the news story it comes from, in a few words"}.`;
   const r=await sample.json(prompt,{modelTier:'default'});
   return (Array.isArray(r)?r:(r?.questions||[])).filter(x=>x&&typeof x.q==='string').map(x=>({q:x.q.slice(0,200),hook:String(x.hook||'').slice(0,80)}));
 }
 
 async function aiAnswers(list){
-  const prompt=`You are playing a family guessing game. For each question, give the five answers an ordinary person in the UK would most likely say, ranked from the most obvious (1) to the least obvious (5). Keep each answer short, one to four words, with no explanations.\n\nQuestions:\n${list.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nReply with JSON only: {"answers":[[five strings for question 1],[five strings for question 2], ...]} in the same order as the questions.`;
+  const prompt=`You are playing a family guessing game. For each question, give the five answers an ordinary person in the UK would most likely say, ranked from the most obvious (1) to the least obvious (5). All five answers must be different from each other (never repeat an answer) and factually correct. Keep each answer short, one to four words, with no explanations.\n\nQuestions:\n${list.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nReply with JSON only: {"answers":[[five strings for question 1],[five strings for question 2], ...]} in the same order as the questions.`;
   const r=await sample.json(prompt,{modelTier:'default'}); const arr=Array.isArray(r)?r:r?.answers;
   return list.map((_,i)=>Array.isArray(arr?.[i])?arr[i].map(x=>String(x).trim().slice(0,60)).concat(['','','','','']).slice(0,5):null);
 }
@@ -655,13 +691,17 @@ function viewHost(code,key){
           ${open?'':`<p class="askq" style="margin:16px 0 6px;font-size:18px">How will the family play?</p><div class="choice" style="margin:0"><label><input type="radio" name="hpmode" value="solo" ${G.mode!=='live'?'checked':''}><strong>In their own time</strong>Everyone plays whenever they like</label><label><input type="radio" name="hpmode" value="live" ${G.mode==='live'?'checked':''}><strong>All together, live</strong>Everyone plays at the same time, 1 minute per question</label></div>`}
           <p class="askq" style="margin:16px 0 6px;font-size:18px">Are you playing too?</p><div class="choice" style="margin:0"><label><input type="radio" name="hplay" value="no" ${G.hostPlays?'':'checked'}><strong>No, I’m just hosting</strong>I can see the answers as they come in, and print them</label><label><input type="radio" name="hplay" value="yes" ${G.hostPlays?'checked':''}><strong>Yes, I’m playing too</strong>Keep the answers hidden from me so I can guess</label></div>
           <p class="small" style="margin:8px 0 0">The game is named after the date automatically: ${esc(G.title||'')}</p></div>
-      ${sample?`<details class="panel" id="d-ai"${(dOpen['d-ai']??nqOpen(qs))?' open':''}><summary>AI helpers</summary>
-          <div class="aibox" style="margin-top:14px"><label for="news" style="font-size:18px">What should this week’s questions be about?</label>
-          <p class="small" style="margin:0 0 4px">Type headlines or topics, one per line, or tap a few below. Leave it empty and the AI picks topical ones.</p>
-          <div class="topics">${['This week’s news','Christmas','Football','Films & TV','Food','Music','Holidays','Our family'].map(t=>`<button type="button" data-topic="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
-          <textarea id="news" placeholder="e.g. Arsenal top of the league&#10;Grandma’s 80th birthday&#10;Christmas films">${esc(ls.get('fng-news')||'')}</textarea>
-          <div class="row" style="margin-top:12px"><button class="btn gold" id="ai" type="button">✦ Get question ideas</button></div>
-          <p class="status" id="aistat">Ideas fill your empty questions first.</p></div><div class="ideas" id="ideas"></div></details>`:''}
+      ${sample?`<details class="panel aipanel" id="d-ai"${(dOpen['d-ai']??nqOpen(qs))?' open':''}><summary><span class="aisum"><i>✦</i><span>Need ideas? Let the AI write questions<small>Pick a topic, get 8 ideas, tap to add</small></span></span></summary>
+          <div class="aiflow">
+            <div class="aistep"><span class="aino">1</span><div style="flex:1;min-width:0"><p class="aih">What should they be about?</p>
+              <div class="topics">${['This week’s news','Christmas','Football','Films & TV','Food','Music','Holidays','Our family'].map(t=>`<button type="button" data-topic="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
+              <label for="news" class="sr">Your own topics</label><textarea id="news" rows="2" placeholder="Or type your own, one per line, e.g. Grandma’s 80th birthday">${esc(ls.get('fng-news')||'')}</textarea>
+              <p class="small" style="margin:6px 0 0">Leave it all blank and the AI picks topical ones for you.</p></div></div>
+            <div class="aistep"><span class="aino">2</span><div style="flex:1;min-width:0"><button class="btn gold aigo" id="ai" type="button"><span>✦</span> Get question ideas</button>
+              <p class="status" id="aistat" aria-live="polite"></p></div></div>
+          </div>
+          <div id="ideabar" class="ideabar" hidden><p class="aih" style="margin:0">Tap <b>+ Add</b> to put an idea in your next empty question</p><button class="iconbtn" type="button" id="fillall">Fill all empty questions</button></div>
+          <div class="ideas" id="ideas"></div></details>`:''}
       ${qs.map((q,i)=>`<div class="qcard${q.q.trim()?' done':''}" style="--d:${i*.06}s"><div class="qtop"><span class="qnum">${i+1}</span><div class="qttl"><span>Question ${i+1} <em>of ${qs.length}</em></span><span class="qstate">${q.q.trim()?'✓ Ready':'To write'}</span></div><button class="qdel" type="button" data-del="${i}" aria-label="Remove question ${i+1}" title="Remove this question">✕</button></div>
         <div class="qedit"><div><label for="q${i}" class="sr">Question ${i+1}</label><div class="qscreen"><textarea id="q${i}" data-f="q.${i}.q" rows="2" maxlength="200" placeholder="Name 5 things you’d find in a Christmas stocking">${esc(q.q)}</textarea></div>
           <div class="qstarts">${['Name 5 ','Name 5 words beginning with ','Name 5 things you’d take to ','Name 5 famous '].map(t=>`<button type="button" data-start="${i}" data-t="${esc(t)}">${esc(t.trim())}…</button>`).join('')}</div>
@@ -701,7 +741,9 @@ function viewHost(code,key){
       else { const v=f==='guesses'?+el.value:el.value; G[f]=v; sv.patch({[f]:v}); }
     }));
     $('#news')&&($('#news').oninput=e=>ls.set('fng-news',e.target.value));
-    app.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{ const t=$('#news'); t.value=(t.value.trim()?t.value.trim()+'\n':'')+b.dataset.topic; ls.set('fng-news',t.value); b.disabled=true; b.style.opacity=.5; });
+    const newsLines=()=>($('#news')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    app.querySelectorAll('[data-topic]').forEach(b=>{ if(newsLines().includes(b.dataset.topic)) b.setAttribute('aria-pressed','true');
+      b.onclick=()=>{ const t=$('#news'); let L=newsLines(); const on=L.includes(b.dataset.topic); L=on?L.filter(x=>x!==b.dataset.topic):L.concat(b.dataset.topic); t.value=L.join('\n'); ls.set('fng-news',t.value); b.setAttribute('aria-pressed',on?'false':'true'); }; });
     app.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{ const t=$('#q'+b.dataset.start); t.value=b.dataset.t; t.dispatchEvent(new Event('input',{bubbles:true})); t.focus(); t.setSelectionRange(t.value.length,t.value.length); });
     app.querySelectorAll('.qcard textarea[data-f]').forEach(t=>t.addEventListener('input',()=>{ const c=t.closest('.qcard'), on=!!t.value.trim(); c.classList.toggle('done',on); c.querySelector('.qstate').textContent=on?'✓ Ready':'To write'; }));
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const qs=qlist(G); if(qs.length<=1) return; qs.splice(+b.dataset.del,1); G.n=qs.length; G.qs=qsObj(qs); sv.replace(G); draw(); });
@@ -740,19 +782,24 @@ function viewHost(code,key){
       G.status='open'; sv.replace(G); draw(); };
     const cl=$('#close'); if(cl) cl.onclick=()=>{ G.status='closed'; sv.patch({status:'closed'}); draw(); };
     const un=$('#unopen'); if(un) un.onclick=()=>{ G.status='setup'; sv.patch({status:'setup'}); draw(); };
-    const renderIdeas=()=>{ const box=$('#ideas'); if(!box) return; const qs=qlist(G), free=qs.some(q=>!q.q.trim());
-      box.innerHTML=ideaList.map((x,k)=>x.used?'':`<div class="idea"><div><strong>${esc(x.q)}</strong>${x.hook?`<div class="small">${esc(x.hook)}</div>`:''}</div><div class="row" style="flex-wrap:nowrap"><select data-where="${k}" aria-label="Where to put this question" style="width:auto">${free?'<option value="next">Next empty</option>':''}${qs.map((q,i)=>`<option value="${i}">${q.q.trim()?'Replace':'Use as'} Q${i+1}</option>`).join('')}</select><button class="btn gold" style="min-height:44px;padding:0 14px" type="button" data-use="${k}">Use</button></div></div>`).join('');
-      box.querySelectorAll('[data-use]').forEach(u=>u.onclick=()=>{ const k=+u.dataset.use, where=box.querySelector(`[data-where="${k}"]`).value, qs=qlist(G);
-        let i=where==='next'?qs.findIndex(q=>!q.q.trim()):+where; if(i<0) i=0;
-        qs[i]=Object.assign(qs[i],{q:ideaList[k].q,ai:null}); G.qs=qsObj(qs); sv.replace(G); ideaList[k].used=true;
-        draw(); const st=$('#aistat'); if(st) st.textContent=`Added as question ${i+1}. Scroll back up for more ideas.`;
-        const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); t.style.outline='4px solid var(--gold)'; t.style.background='#2a46e8'; setTimeout(()=>{ t.style.outline=''; t.style.background=''; },2500); } }); };
+    const useIdea=(k,where)=>{ const qs=qlist(G); let i=where==='next'?qs.findIndex(q=>!q.q.trim()):+where; if(i<0) i=0;
+      qs[i]=Object.assign(qs[i],{q:ideaList[k].q,ai:null}); G.qs=qsObj(qs); ideaList[k].used=true; return i; };
+    const flash=i=>{ const t=$('#q'+i); if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); const c=t.closest('.qcard'); if(c){ c.style.boxShadow='0 0 0 6px var(--gold)'; setTimeout(()=>c.style.boxShadow='',2200); } } };
+    const renderIdeas=()=>{ const box=$('#ideas'); if(!box) return; const qs=qlist(G), free=qs.some(q=>!q.q.trim()), left=ideaList.filter(x=>!x.used).length;
+      const bar=$('#ideabar'); if(bar){ bar.hidden=!left; const fa=$('#fillall'); if(fa) fa.hidden=!free; }
+      box.innerHTML=ideaList.map((x,k)=>x.used?'':`<div class="idea" style="--d:${(k*.05).toFixed(2)}s"><strong>${esc(x.q)}</strong>${x.hook?`<span class="hook">${esc(x.hook)}</span>`:''}<div class="acts"><select data-where="${k}" aria-label="Where to put this question">${free?'<option value="next">Next empty question</option>':''}${qs.map((q,i)=>`<option value="${i}">${q.q.trim()?'Replace':'Put in'} question ${i+1}</option>`).join('')}</select><button class="btn gold" type="button" data-use="${k}">+ Add</button></div></div>`).join('');
+      box.querySelectorAll('[data-use]').forEach(u=>u.onclick=()=>{ const k=+u.dataset.use, i=useIdea(k,box.querySelector(`[data-where="${k}"]`).value);
+        sv.replace(G); draw(); const st=$('#aistat'); if(st) st.textContent=`✓ Added as question ${i+1}.`; flash(i); }); };
     renderIdeas();
     $('#ai')&&($('#ai').onclick=async()=>{
-      if(!sample) return; const st=$('#aistat'), b=$('#ai'); b.disabled=true; st.textContent='Thinking up questions…';
-      try{ const got=await aiIdeas($('#news').value,8); ideaList=got; st.textContent=got.length?'Pick where each one goes, then tap Use.':'No ideas came back. Try again.'; renderIdeas(); }
-      catch(e){ st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t get ideas right now.'; }
-      b.disabled=false;
+      if(!sample) return; const st=$('#aistat'), b=$('#ai'), box=$('#ideas'); b.disabled=true; b.lastChild.textContent=' Thinking…'; st.textContent='Writing 8 ideas for you…';
+      if(box){ box.innerHTML=Array.from({length:4},()=>'<div class="idea skel"></div>').join(''); }
+      try{ const got=await aiIdeas($('#news').value,8); ideaList=got; st.textContent=got.length?'':'No ideas came back. Try again.'; renderIdeas(); }
+      catch(e){ if(box) box.innerHTML=''; st.textContent=e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Couldn’t get ideas right now. Try again in a moment.'; }
+      b.disabled=false; b.lastChild.textContent=ideaList.some(x=>!x.used)?' Get different ideas':' Get question ideas';
+    });
+    $('#fillall')&&($('#fillall').onclick=()=>{ let n=0, first=-1; ideaList.forEach((x,k)=>{ if(x.used||!qlist(G).some(q=>!q.q.trim())) return; const i=useIdea(k,'next'); n++; if(first<0) first=i; });
+      if(!n) return; sv.replace(G); draw(); const st=$('#aistat'); if(st) st.textContent=`✓ Added ${plural(n,'question')}.`; flash(first);
     });
   }
 }
